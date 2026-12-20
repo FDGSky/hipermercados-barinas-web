@@ -24,7 +24,7 @@ create table if not exists public.stores (
   hours_text text,
   logo_url text,
   brand_color text default '#2D6A14',
-  payment_methods jsonb not null default '["Pago Móvil (BCV)","Efectivo USD","Punto de Venta"]'::jsonb,
+  payment_methods jsonb not null default '["Pago Móvil (BCV)","Cashea","Efectivo USD","Punto de Venta"]'::jsonb,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -533,6 +533,6 @@ values
    'Parroquia Alto Barinas (zona Av. Universidad / Alto Barinas Sur), Barinas', 'Alto Barinas Sur',
    '67WFJQ43+PPM', 8.606837, -70.245703, 'Lun a Dom · 8:00 a.m. a 9:30 p.m.'),
   ('megamarket', 'Inversiones Mega Market', '@inversionesmegamarket', '580000000003',
-   'Av. Cuatricentenaria, al lado de Makro, Barinas', 'Av. Cuatricentenaria',
-   'Ref. Av. Cuatricentenaria', 8.61052, -70.21948, 'Lun a Dom · 8:00 a.m. a 9:00 p.m.')
+   'Av. Cuatricentenaria, al lado de Makro, Urb. Barinas Primero, Barinas', 'Av. Cuatricentenaria',
+   'Al lado de Makro Barinas', 8.634621, -70.230492, 'Lun a Dom · 8:00 a.m. a 9:00 p.m.')
 on conflict (slug) do nothing;

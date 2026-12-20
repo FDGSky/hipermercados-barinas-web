@@ -1,22 +1,27 @@
 /**
  * Hipermercados Barinas (Co-branding puro: El Placer · Fresh Market · Mega Market)
- * Core E-Commerce Engine:
- * - Multi-store live inventory + atomic stock decrement + "Agotado" realtime sync (BroadcastChannel / Supabase Realtime)
- * - Haversine proximity routing to nearest store with full stock (+ partial-stock transparency)
- * - Direct WhatsApp dispatch ticket per winning store
- * - Email account creation & login (Supabase Auth or WebCrypto SHA-256 salted pilot auth)
- * - CSV bulk import/export + Store settings + Activations/Tastings intake
+ * Core Engine:
+ * - Auto-syncing official Venezuelan BCV rate (ve.dolarapi.com + live.json fallback)
+ * - Predictive Spanish/Venezuelan NLP & Fuzzy Search Engine (synonyms + typo tolerance + explicit no-match error)
+ * - Multi-store live inventory + atomic stock decrement + realtime BroadcastChannel sync
+ * - Haversine proximity routing + WhatsApp ticket dispatch + Email accounts + Admin CSV
  */
 (function (global) {
   "use strict";
 
-  const STORAGE_KEY = "hiper_barinas_db_v1";
+  const STORAGE_KEY = "hiper_barinas_db_v2";
   const SESSION_KEY = "hiper_barinas_session_v1";
   const CART_KEY = "hiper_barinas_cart_v1";
-  const LOC_KEY = "hiper_barinas_loc_v1";
-  const SYNC_CHANNEL = "hiper_barinas_sync_v1";
+  const LOC_KEY = "hiper_barinas_loc_v2";
+  const SYNC_CHANNEL = "hiper_barinas_sync_v2";
 
-  const CFG = global.HIPER_CONFIG || { STORES: [], BARINAS_SECTORS: [], DEFAULT_BCV_RATE: 64.5 };
+  const CFG = global.HIPER_CONFIG || {
+    STORES: [],
+    BARINAS_SECTORS: [],
+    DEFAULT_BCV_RATE: 940.77,
+    FLYERS: [],
+    TRENDING_SEARCHES: []
+  };
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -34,6 +39,32 @@
     } catch (_) {
       return "#";
     }
+  }
+
+  function normalizeText(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      for (let j = 0; j <= b.length; j++) prev[j] = cur[j];
+    }
+    return prev[b.length];
   }
 
   function isValidEmail(email) {
@@ -88,7 +119,6 @@
         .map(b => b.toString(16).padStart(2, "0"))
         .join("");
     }
-    // Fallback for non-secure contexts (still salted)
     let h = 2166136261;
     for (let i = 0; i < data.length; i++) {
       h ^= data[i];
@@ -98,11 +128,10 @@
   }
 
   function randomId(prefix) {
-    const rnd = Math.random().toString(36).slice(2, 9);
-    return `${prefix}_${Date.now().toString(36)}_${rnd}`;
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
   }
 
-  // BroadcastChannel for live multi-tab sync ("Agotado" instantáneo entre pestañas)
+  // === REALTIME MULTI-TAB SYNC ===
   const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
   const listeners = new Set();
 
@@ -124,7 +153,7 @@
     });
   }
   global.addEventListener("storage", ev => {
-    if (ev.key === STORAGE_KEY || ev.key === SESSION_KEY || ev.key === CART_KEY) {
+    if (ev.key === STORAGE_KEY || ev.key === SESSION_KEY || ev.key === CART_KEY || ev.key === LOC_KEY) {
       dbCache = null;
       listeners.forEach(fn => {
         try { fn("storage"); } catch (_) {}
@@ -134,6 +163,8 @@
 
   let dbCache = null;
   let seedCatalogCache = null;
+  let liveFeedCache = null;
+  let bcvSyncStarted = false;
 
   function clone(obj) {
     return structuredClone(obj);
@@ -141,16 +172,31 @@
 
   async function fetchSeedCatalog() {
     if (seedCatalogCache) return seedCatalogCache;
-    const res = await fetch("./assets/data/catalog.json?v=20261220");
+    const res = await fetch("./assets/data/catalog.json?v=20261220b");
     if (!res.ok) throw new Error("No se pudo cargar el catálogo base.");
     seedCatalogCache = await res.json();
     return seedCatalogCache;
   }
 
+  async function fetchLiveFeed() {
+    if (liveFeedCache) return liveFeedCache;
+    try {
+      const res = await fetch("./assets/data/live.json?v=" + Math.floor(Date.now() / 1800000));
+      if (res.ok) {
+        liveFeedCache = await res.json();
+        return liveFeedCache;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   function buildInitialDb(catalog) {
     return {
-      version: 1,
-      bcvRate: Number(CFG.DEFAULT_BCV_RATE) || 64.5,
+      version: 2,
+      bcvRate: Number(CFG.DEFAULT_BCV_RATE) || 940.77,
+      bcvUpdatedAt: null,
+      bcvSource: "BCV Oficial",
+      bcvManualLock: false,
       orderSeq: 1001,
       stores: clone(CFG.STORES || []),
       categories: clone(catalog.categories || []),
@@ -167,14 +213,50 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   }
 
+  async function syncLiveBcv(db) {
+    if (bcvSyncStarted || db.bcvManualLock) return;
+    bcvSyncStarted = true;
+    // 1. Try direct live official BCV endpoint (ve.dolarapi.com with CORS: *)
+    try {
+      const apiUrl = CFG.BCV_API_URL || "https://ve.dolarapi.com/v1/dolares/oficial";
+      const res = await fetch(apiUrl, { signal: AbortSignal.timeout(6500) });
+      if (res.ok) {
+        const d = await res.json();
+        const rate = Math.round(Number(d.promedio || 0) * 100) / 100;
+        if (Number.isFinite(rate) && rate > 10) {
+          db.bcvRate = rate;
+          db.bcvUpdatedAt = d.fechaActualizacion || new Date().toISOString();
+          db.bcvSource = "BCV Oficial (en vivo)";
+          saveDb(db);
+          emitChange("bcv");
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // 2. Fallback to GitHub Action synced assets/data/live.json
+    const live = await fetchLiveFeed();
+    if (live?.bcv?.rate && Number(live.bcv.rate) > 10) {
+      db.bcvRate = Math.round(Number(live.bcv.rate) * 100) / 100;
+      db.bcvUpdatedAt = live.bcv.updatedAt || null;
+      db.bcvSource = live.bcv.source || "BCV Oficial";
+      saveDb(db);
+      emitChange("bcv");
+    }
+  }
+
   async function initDb() {
-    if (dbCache) return dbCache;
+    if (dbCache) {
+      syncLiveBcv(dbCache);
+      return dbCache;
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.stores) && parsed.stores.length === 3) {
           dbCache = parsed;
+          syncLiveBcv(dbCache);
           return dbCache;
         }
       } catch (_) {}
@@ -182,19 +264,8 @@
     const catalog = await fetchSeedCatalog();
     const fresh = buildInitialDb(catalog);
     saveDb(fresh);
+    syncLiveBcv(fresh);
     return fresh;
-  }
-
-  function getDbSync() {
-    if (dbCache) return dbCache;
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
-        dbCache = JSON.parse(raw);
-        return dbCache;
-      } catch (_) {}
-    }
-    return null;
   }
 
   async function resetPilotDb() {
@@ -202,8 +273,254 @@
     const fresh = buildInitialDb(catalog);
     saveDb(fresh);
     localStorage.removeItem(CART_KEY);
+    bcvSyncStarted = false;
+    await syncLiveBcv(fresh);
     emitChange("reset");
     return fresh;
+  }
+
+  // === PREDICTIVE SPANISH/VENEZUELAN GROCERY SEARCH ENGINE ===
+  const STOP_WORDS = new Set(["de", "del", "la", "el", "los", "las", "un", "una", "unos", "unas", "para", "por", "con", "sin", "en", "y", "o", "a", "al", "que", "mi", "tu", "su"]);
+
+  const INTENT_RULES = [
+    {
+      label: "Mascotas · Alimento para perros",
+      category: "mascotas",
+      terms: ["perro", "perros", "perrarina", "cachorro", "cachorros", "mascota", "mascotas", "canino", "dogourmet", "dogurmet", "dog", "alimento perro", "comida perro", "pienso", "croquetas", "comida para perro"]
+    },
+    {
+      label: "Víveres · Pastas, Harinas y Despensa",
+      category: "viveres",
+      terms: ["pasta", "pastas", "espagueti", "spaghetti", "macarrones", "tornillos", "vermicelli", "fideos", "primor", "harina", "arepa", "arepas", "pan", "arroz", "mary", "cafe", "cafecito", "fama", "mayonesa", "mavesa", "salsa", "viveres", "despensa", "mercado", "bebida", "energizante", "rockstar", "refresco", "lata"]
+    },
+    {
+      label: "Lácteos, Quesos y Helados",
+      category: "lacteos",
+      terms: ["helado", "helados", "efe", "napolitano", "postre", "postres", "queso", "quesos", "llanero", "rikesa", "fundido", "leche", "lacteos", "lacteo", "frios", "desayuno", "crema"]
+    },
+    {
+      label: "Carnicería y Charcutería",
+      category: "carniceria",
+      terms: ["carne", "carnes", "res", "bistec", "solomo", "chocozuela", "molida", "pollo", "pechuga", "jamon", "embutido", "embutidos", "charcuteria", "carniceria", "proteina", "parrilla", "asado"]
+    },
+    {
+      label: "Frutas y Verduras Frescas",
+      category: "frutas",
+      terms: ["fruta", "frutas", "verdura", "verduras", "vegetales", "hortalizas", "tomate", "tomates", "platano", "platanos", "tajadas", "fruteria", "ensalada", "fresco", "campo"]
+    },
+    {
+      label: "Cuidado Bucal · Oral-B",
+      category: "bucal",
+      terms: ["diente", "dientes", "dental", "cepillo", "cepillos", "pasta dental", "crema dental", "colgate", "oral", "oralb", "hilo dental", "boca", "bucal", "enjuague", "blanqueamiento", "white"]
+    },
+    {
+      label: "Cuidado Femenino · Always y Tampax",
+      category: "femenino",
+      terms: ["toalla", "toallas", "sanitaria", "sanitarias", "protector", "protectores", "diarios", "always", "tampax", "tampon", "tampones", "femenino", "intimo", "intima", "higiene", "periodo", "menstruacion"]
+    },
+    {
+      label: "Cuidado del Cabello · Pantene y Herbal Essences",
+      category: "cabello",
+      terms: ["shampoo", "champu", "shampu", "champo", "cabello", "pelo", "acondicionador", "pantene", "herbal", "essences", "lavanda", "keratina", "restauracion", "crema peinar", "bano", "ducha"]
+    }
+  ];
+
+  function stemEs(word) {
+    if (word.length <= 4) return word;
+    if (word.endsWith("es") && word.length > 5) return word.slice(0, -2);
+    if (word.endsWith("s") && word.length > 4) return word.slice(0, -1);
+    return word;
+  }
+
+  function tokenMatchesWord(tok, word) {
+    if (!tok || !word) return 0;
+    if (word === tok) return 10;
+    const st = stemEs(tok);
+    const sw = stemEs(word);
+    if (st.length >= 3 && sw === st) return 9;
+    // Prefix match: require >= 4 chars OR >= 55% of target word length (prevents 'pro' matching 'protectores')
+    if (word.startsWith(tok) && (tok.length >= 4 || (tok.length >= 3 && tok.length / word.length >= 0.55))) {
+      return 7;
+    }
+    if (st.length >= 4 && sw.startsWith(st)) return 6;
+    if (word.includes(tok) && tok.length >= 5) return 5;
+    if (tok.length >= 4 && word.length >= 4) {
+      const dist = levenshtein(tok, word);
+      const maxDist = tok.length >= 7 ? 2 : 1;
+      if (dist <= maxDist) return 5 - dist;
+    }
+    return 0;
+  }
+
+  function predictSearch(db, rawQuery) {
+    const cleaned = normalizeText(rawQuery);
+    if (!cleaned) {
+      return {
+        emptyQuery: true,
+        matched: true,
+        predictedIntent: null,
+        predictedCategory: null,
+        correctedTerm: null,
+        products: db.products,
+        suggestions: CFG.TRENDING_SEARCHES || []
+      };
+    }
+
+    // Special promo keyword
+    if (["oferta", "ofertas", "descuento", "descuentos", "promo", "promocion", "promociones"].some(k => cleaned.includes(k))) {
+      const promoProds = db.products.filter(p => Object.values(p.inventory || {}).some(i => i.promoPrice != null && i.promoPrice < i.price));
+      return {
+        emptyQuery: false,
+        matched: true,
+        predictedIntent: "Ofertas activas hasta 20% OFF",
+        predictedCategory: "ofertas",
+        correctedTerm: null,
+        products: promoProds,
+        suggestions: []
+      };
+    }
+
+    const tokens = cleaned
+      .split(" ")
+      .filter(t => t.length >= 2 && !STOP_WORDS.has(t));
+
+    if (!tokens.length) {
+      return {
+        emptyQuery: false,
+        matched: false,
+        predictedIntent: null,
+        predictedCategory: null,
+        products: [],
+        errorMessage: `No pudimos interpretar «${rawQuery.trim()}». Escribe el nombre de un producto, marca o pasillo (ej. Pasta Primor, comida para perro, Oral-B).`
+      };
+    }
+
+    // 1. Detect natural-language intent / category prediction
+    let bestIntent = null;
+    let bestIntentScore = 0;
+    let bestIntentHits = 0;
+    let matchedTerm = null;
+
+    INTENT_RULES.forEach(rule => {
+      let score = 0;
+      let hits = 0;
+      let hitTerm = null;
+      // Full phrase bonus
+      rule.terms.forEach(t => {
+        if (cleaned.includes(t) && t.includes(" ")) {
+          score += 14;
+          hits += 2;
+          hitTerm = t;
+        }
+      });
+      tokens.forEach(tok => {
+        if (/^\d+$/.test(tok)) return;
+        let tokBest = 0;
+        let tokTerm = null;
+        rule.terms.forEach(t => {
+          t.split(" ").forEach(tw => {
+            const s = tokenMatchesWord(tok, tw);
+            if (s > tokBest) {
+              tokBest = s;
+              tokTerm = t;
+            }
+          });
+        });
+        if (tokBest >= 4) {
+          score += tokBest;
+          hits++;
+          if (!hitTerm) hitTerm = tokTerm;
+        }
+      });
+      if (score > bestIntentScore) {
+        bestIntentScore = score;
+        bestIntentHits = hits;
+        bestIntent = rule;
+        matchedTerm = hitTerm;
+      }
+    });
+
+    // 2. Score every product directly (name + brand + sku + presentation + category)
+    const alphaTokens = tokens.filter(t => /[a-z]/.test(t));
+    const scored = [];
+    db.products.forEach(p => {
+      const hayWords = normalizeText(`${p.brand} ${p.name} ${p.sku} ${p.presentation} ${p.category}`).split(" ");
+      let directScore = 0;
+      let matchedTokens = 0;
+      let strongAlphaHit = false;
+
+      tokens.forEach(tok => {
+        let tBest = 0;
+        hayWords.forEach(hw => {
+          const s = tokenMatchesWord(tok, hw);
+          if (s > tBest) tBest = s;
+        });
+        if (tBest >= 4) {
+          matchedTokens++;
+          directScore += tBest;
+          if (/[a-z]/.test(tok) && tBest >= 6) strongAlphaHit = true;
+        }
+      });
+
+      let intentBonus = 0;
+      if (bestIntent && bestIntentScore >= 6 && bestIntentHits > 0 && p.category === bestIntent.category) {
+        intentBonus = Math.min(bestIntentScore, 12);
+      }
+
+      const total = directScore + intentBonus;
+      const directQualifies =
+        directScore >= 4 &&
+        matchedTokens > 0 &&
+        (alphaTokens.length <= 1 || strongAlphaHit || matchedTokens >= Math.ceil(alphaTokens.length / 2));
+
+      if (directQualifies || intentBonus >= 6) {
+        scored.push({ product: p, score: total, directScore });
+      }
+    });
+
+    scored.sort((a, b) => b.score - a.score || b.directScore - a.directScore);
+
+    if (!scored.length) {
+      return {
+        emptyQuery: false,
+        matched: false,
+        predictedIntent: null,
+        predictedCategory: null,
+        products: [],
+        errorMessage: `No encontramos ningún producto, marca ni categoría relacionada con «${rawQuery.trim()}» en nuestros 3 hipermercados de Barinas.`
+      };
+    }
+
+    const usedIntentOnly = scored.every(x => x.directScore < 4);
+    const predictedLabel = bestIntent && bestIntentScore >= 6 ? bestIntent.label : null;
+    const correctedTerm =
+      matchedTerm && normalizeText(matchedTerm) !== cleaned && usedIntentOnly
+        ? matchedTerm
+        : null;
+
+    return {
+      emptyQuery: false,
+      matched: true,
+      predictedIntent: predictedLabel,
+      predictedCategory: bestIntent && bestIntentScore >= 6 ? bestIntent.category : null,
+      correctedTerm,
+      products: scored.map(x => x.product),
+      suggestions: scored.slice(0, 5).map(x => x.product)
+    };
+  }
+
+  function getFlyerByKey(promoKey) {
+    return (CFG.FLYERS || []).find(f => f.key === promoKey) || null;
+  }
+
+  function getFlyerProducts(db, promoKey) {
+    if (promoKey === "all") {
+      return db.products.filter(p => Object.values(p.inventory || {}).some(i => i.promoPrice != null && i.promoPrice < i.price));
+    }
+    const flyer = getFlyerByKey(promoKey);
+    if (!flyer) return [];
+    const idSet = new Set(flyer.productIds || []);
+    return db.products.filter(p => idSet.has(p.id));
   }
 
   // === LOCATION STATE ===
@@ -221,6 +538,7 @@
       lng: first.lng,
       source: "sector",
       fulfillmentMode: "delivery",
+      pickupStoreSlug: "el-placer",
       forcedStoreSlug: null
     };
   }
@@ -238,6 +556,11 @@
 
   function setLocation(patch) {
     const next = Object.assign(getLocation(), patch);
+    if (next.fulfillmentMode === "pickup") {
+      next.forcedStoreSlug = next.pickupStoreSlug || "el-placer";
+    } else if (patch.fulfillmentMode === "delivery") {
+      next.forcedStoreSlug = null;
+    }
     localStorage.setItem(LOC_KEY, JSON.stringify(next));
     emitChange("location");
     return next;
@@ -254,7 +577,7 @@
           inStockProducts
         });
       })
-      .sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+      .toSorted((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
   }
 
   // === CART STATE ===
@@ -280,10 +603,7 @@
     if (storeSlug && product.inventory[storeSlug]) {
       return Math.max(0, Number(product.inventory[storeSlug].stock) || 0);
     }
-    return Math.max(
-      0,
-      ...Object.values(product.inventory).map(inv => Number(inv.stock) || 0)
-    );
+    return Math.max(0, ...Object.values(product.inventory).map(inv => Number(inv.stock) || 0));
   }
 
   function getEffectivePrice(inv) {
@@ -296,7 +616,6 @@
     const orderedSlugs = preferredStoreSlug
       ? [preferredStoreSlug, ...Object.keys(invMap).filter(k => k !== preferredStoreSlug)]
       : Object.keys(invMap);
-    // Prefer an in-stock store near user; fallback to any store price
     for (const sl of orderedSlugs) {
       if (invMap[sl] && Number(invMap[sl].stock) > 0) {
         return {
@@ -394,10 +713,8 @@
       };
     });
 
-    // If user explicitly chose a store (e.g. Pickup), evaluate it first
-    const forced = location.forcedStoreSlug
-      ? evaluations.find(e => e.store.slug === location.forcedStoreSlug)
-      : null;
+    const forcedSlug = location.fulfillmentMode === "pickup" ? location.pickupStoreSlug : location.forcedStoreSlug;
+    const forced = forcedSlug ? evaluations.find(e => e.store.slug === forcedSlug) : null;
 
     if (forced && forced.fullMatch) {
       return {
@@ -411,7 +728,6 @@
       };
     }
 
-    // Nearest store with 100% of the cart in stock
     const bestFull = evaluations.find(e => e.fullMatch);
     if (bestFull) {
       const nearestWasSkipped = stores[0] && bestFull.store.slug !== stores[0].slug;
@@ -427,7 +743,6 @@
       };
     }
 
-    // Partial stock fallback: sort by highest coverage first, then shortest distance
     const rankedPartial = evaluations.toSorted((a, b) => {
       if (b.covered.length !== a.covered.length) return b.covered.length - a.covered.length;
       return (a.store.distanceKm ?? 999) - (b.store.distanceKm ?? 999);
@@ -458,13 +773,15 @@
       order.fulfillmentMode === "delivery" && Number.isFinite(order.deliveryLat) && Number.isFinite(order.deliveryLng)
         ? `• *Mapa GPS:* https://maps.google.com/?q=${order.deliveryLat.toFixed(6)},${order.deliveryLng.toFixed(6)}`
         : null,
-      order.distanceKm != null ? `• *Distancia calculada:* ${order.distanceKm.toFixed(2)} km` : null,
+      order.fulfillmentMode === "delivery" && order.distanceKm != null
+        ? `• *Distancia calculada:* ${order.distanceKm.toFixed(2)} km`
+        : null,
       `• *Productos:*`,
       ...order.items.map(
         it =>
           `  - ${formatQty(it.qty, it.unitType)} × ${it.brand ? it.brand + " " : ""}${it.name} (${formatUsd(it.unitPrice)} c/u = ${formatUsd(it.lineTotal)})`
       ),
-      `• *Total estimado:* ${formatUsd(order.subtotalUsd)} USD (Ref. BCV ${order.bcvRate}: ${formatBs(order.totalBs)})`,
+      `• *Total estimado:* ${formatUsd(order.subtotalUsd)} USD (Tasa BCV ${formatBs(order.bcvRate)}: ${formatBs(order.totalBs)})`,
       `• *Método de pago:* ${order.paymentMethod}`,
       order.notes ? `• *Notas:* ${order.notes}` : null
     ].filter(Boolean);
@@ -472,9 +789,7 @@
     const text = lines.join("\n");
     const digits = sanitizeDigits(store.whatsappE164);
     const hasValidWa = digits.length >= 10 && !/^5800000/.test(digits);
-    const waUrl = hasValidWa
-      ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
-      : null;
+    const waUrl = hasValidWa ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : null;
 
     return { text, waUrl, hasValidWa };
   }
@@ -504,7 +819,7 @@
       return {
         ok: false,
         code: "PARTIAL_OR_OUT_OF_STOCK",
-        error: "Ninguna sede individual tiene stock completo para todo el carrito. Ajusta los productos faltantes antes de confirmar.",
+        error: "Ninguna sede individual tiene stock completo para todo el carrito. Ajusta los faltantes antes de confirmar.",
         routing
       };
     }
@@ -512,7 +827,6 @@
     const chosenStore = db.stores.find(s => s.slug === routing.assigned.store.slug);
     const storeSlug = chosenStore.slug;
 
-    // Re-check atomic availability + canonical price calculation from DB
     const orderItems = [];
     let subtotalUsd = 0;
     for (const ci of cart) {
@@ -546,7 +860,6 @@
       });
     }
 
-    // Atomic deduction in DB
     const seq = db.orderSeq || 1001;
     db.orderSeq = seq + 1;
     const orderNumber = `HB-${new Date().getFullYear()}-${String(seq).padStart(5, "0")}`;
@@ -650,7 +963,7 @@
     return { ok: true, order };
   }
 
-  // === EMAIL ACCOUNT SYSTEM ===
+  // === EMAIL ACCOUNTS ===
   function getSession() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
@@ -684,7 +997,7 @@
       email: cleanEmail,
       fullName: cleanName,
       phone: cleanPhone,
-      role: "customer", // Strict allow-list: never accept client-supplied role
+      role: "customer",
       salt,
       passHash,
       addresses: [],
@@ -704,9 +1017,7 @@
     const user = db.users.find(u => u.email === cleanEmail);
     if (!user) return { ok: false, field: "email", error: "No encontramos una cuenta con ese correo." };
     const candidate = await hashPassword(password || "", user.salt);
-    if (candidate !== user.passHash) {
-      return { ok: false, field: "password", error: "Contraseña incorrecta." };
-    }
+    if (candidate !== user.passHash) return { ok: false, field: "password", error: "Contraseña incorrecta." };
     localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: user.id, email: user.email }));
     emitChange("auth");
     return { ok: true, user };
@@ -721,9 +1032,7 @@
     const db = await initDb();
     const user = getCurrentUser(db);
     if (!user) return { ok: false, error: "Inicia sesión para guardar direcciones." };
-    if (!addressText || addressText.trim().length < 4) {
-      return { ok: false, error: "Escribe la dirección o referencia." };
-    }
+    if (!addressText || addressText.trim().length < 4) return { ok: false, error: "Escribe la dirección o referencia." };
     const addr = {
       id: randomId("adr"),
       label: String(label || "Casa").trim().slice(0, 32),
@@ -786,23 +1095,17 @@
 
   async function bulkImportCsv(csvText) {
     const db = await initDb();
-    const lines = String(csvText || "")
-      .split(/\r?\n/)
-      .map(l => l.trim())
-      .filter(Boolean);
-    if (lines.length < 2) return { ok: false, error: "El archivo CSV debe incluir encabezado y al menos una fila." };
-
+    const lines = String(csvText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) return { ok: false, error: "El CSV debe incluir encabezado y al menos una fila." };
     const header = lines[0].toLowerCase().split(",").map(h => h.trim());
     const idxSku = header.indexOf("sku");
     const idxStore = header.indexOf("store_slug");
     const idxStock = header.indexOf("stock_qty");
     const idxPrice = header.indexOf("price_usd");
     const idxPromo = header.indexOf("promo_price_usd");
-
     if (idxSku < 0 || idxStore < 0 || idxStock < 0) {
-      return { ok: false, error: "Columnas requeridas: sku, store_slug, stock_qty (opcionales: price_usd, promo_price_usd)." };
+      return { ok: false, error: "Columnas requeridas: sku, store_slug, stock_qty." };
     }
-
     let updated = 0;
     let skipped = 0;
     for (let i = 1; i < lines.length; i++) {
@@ -859,14 +1162,25 @@
     return { ok: true, store };
   }
 
-  async function updateBcvRate(rate) {
+  async function updateBcvRate(rate, manualLock) {
     const n = Number(rate);
     if (!Number.isFinite(n) || n <= 0) return { ok: false, error: "Tasa BCV inválida." };
     const db = await initDb();
     db.bcvRate = Math.round(n * 100) / 100;
+    db.bcvUpdatedAt = new Date().toISOString();
+    db.bcvManualLock = Boolean(manualLock);
+    db.bcvSource = manualLock ? "Tasa manual (Admin)" : "BCV Oficial";
     saveDb(db);
     emitChange("settings");
     return { ok: true, bcvRate: db.bcvRate };
+  }
+
+  async function forceRefreshBcv() {
+    const db = await initDb();
+    db.bcvManualLock = false;
+    bcvSyncStarted = false;
+    await syncLiveBcv(db);
+    return { ok: true, bcvRate: db.bcvRate, source: db.bcvSource };
   }
 
   async function submitActivationRequest(form) {
@@ -909,6 +1223,7 @@
   global.HiperEngine = {
     esc,
     safeUrl,
+    normalizeText,
     isValidEmail,
     sanitizeDigits,
     formatUsd,
@@ -916,8 +1231,12 @@
     formatQty,
     haversineKm,
     initDb,
-    getDbSync,
+    fetchLiveFeed,
+    forceRefreshBcv,
     resetPilotDb,
+    predictSearch,
+    getFlyerByKey,
+    getFlyerProducts,
     getLocation,
     setLocation,
     getStoresWithDistance,

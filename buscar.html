@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buscar Productos y Ofertas — El Placer · Fresh Market · Mega Market</title>
+  <meta name="description" content="Buscador predictivo con inventario en vivo en Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market (Barinas). Filtra por sede, categoría, marca, precio USD y ofertas 20%." />
+  <link rel="canonical" href="https://fdgsky.github.io/hipermercados-barinas-web/buscar.html" />
+  <link rel="icon" href="./assets/logos/fresh-market.webp" type="image/webp" />
+  <meta name="theme-color" content="#134E1A" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261220b" />
+</head>
+<body>
+  <a href="#results-area" class="skip-link">Saltar a los resultados de búsqueda</a>
+
+  <div id="offline-banner" class="offline-banner" role="status" hidden>
+    Sin conexión a internet — mostrando el catálogo e inventario guardado localmente.
+  </div>
+
+  <!-- SHARED VIBRANT HEADER + WALMART POPOVER + PREDICTIVE SEARCH -->
+  <div id="site-header-mount"></div>
+
+  <!-- WALMART-STYLE TRENDING SEARCHES BAR -->
+  <section class="trending-strip" aria-label="Búsquedas en tendencia">
+    <div class="wrap">
+      <p class="trending-strip-head">Tendencias en Barinas</p>
+      <div id="search-trending-row" class="trending-scroll"></div>
+    </div>
+  </section>
+
+  <main class="sec">
+    <div class="wrap search-page-layout">
+      <!-- LEFT COLLAPSIBLE FILTER SIDEBAR (WALMART STYLE) -->
+      <aside class="filter-sidebar" aria-label="Filtros de catálogo">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+          <strong style="font-size:16px">Filtros</strong>
+          <button type="button" id="clear-all-filters" class="btn btn-outline btn-sm">Limpiar</button>
+        </div>
+
+        <details class="filter-group" open>
+          <summary>Disponibilidad y Ofertas</summary>
+          <div class="filter-options">
+            <label class="filter-opt">
+              <input type="checkbox" id="flt-instock" />
+              <span>Solo disponibles con stock</span>
+            </label>
+            <label class="filter-opt">
+              <input type="checkbox" id="flt-promo-only" />
+              <span>Solo ofertas hasta 20% OFF</span>
+            </label>
+          </div>
+        </details>
+
+        <details class="filter-group" open>
+          <summary>Sede en Barinas</summary>
+          <div id="flt-stores" class="filter-options"></div>
+        </details>
+
+        <details class="filter-group" open>
+          <summary>Categorías</summary>
+          <div id="flt-cats" class="filter-options"></div>
+        </details>
+
+        <details class="filter-group">
+          <summary>Marcas</summary>
+          <div id="flt-brands" class="filter-options"></div>
+        </details>
+
+        <details class="filter-group">
+          <summary>Precio máximo (USD)</summary>
+          <div class="filter-options">
+            <label class="filter-opt"><input type="radio" name="maxPrice" value="0" checked /><span>Cualquier precio</span></label>
+            <label class="filter-opt"><input type="radio" name="maxPrice" value="3" /><span>Hasta $3.00</span></label>
+            <label class="filter-opt"><input type="radio" name="maxPrice" value="6" /><span>Hasta $6.00</span></label>
+            <label class="filter-opt"><input type="radio" name="maxPrice" value="15" /><span>Hasta $15.00</span></label>
+          </div>
+        </details>
+      </aside>
+
+      <!-- MAIN RESULTS COLUMN -->
+      <section id="results-area" aria-live="polite">
+        <div class="search-results-head">
+          <div>
+            <h1 id="search-results-title" class="search-results-title">Catálogo de Productos</h1>
+            <p id="search-results-count" class="results-count" style="margin:2px 0 0">Cargando inventario en vivo...</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label for="search-sort" class="sr-only">Ordenar resultados</label>
+            <select id="search-sort" class="select-field" style="width:auto;min-height:40px">
+              <option value="featured">Ordenar: Relevancia y Ofertas</option>
+              <option value="price-asc">Menor precio USD</option>
+              <option value="price-desc">Mayor precio USD</option>
+              <option value="stock-desc">Mayor stock disponible</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="active-filters-row" class="active-filters-row" hidden></div>
+        <div id="promo-banner-mount"></div>
+        <div id="prediction-banner-mount"></div>
+        <div id="search-error-mount"></div>
+        <div id="products-grid" class="products-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <div id="shared-overlays-mount"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="./assets/config.js?v=20261220b"></script>
+  <script src="./assets/store-engine.js?v=20261220b"></script>
+  <script src="./assets/shared-ui.js?v=20261220b"></script>
+  <script src="./assets/search-page.js?v=20261220b"></script>
+</body>
+</html>

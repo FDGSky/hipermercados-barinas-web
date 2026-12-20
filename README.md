@@ -3,15 +3,16 @@
 Portal web en **Co-branding puro** para los 3 hipermercados socios en Barinas, Venezuela:
 - **Hipermercado El Placer C.A.** (`@hipermercadoelplacer` · Alto Barinas Norte)
 - **Hipermercado Fresh Market C.A.** (`@hipermercadofreshmarket` · Alto Barinas Sur)
-- **Inversiones Mega Market** (`@inversionesmegamarket` · Av. Cuatricentenaria)
+- **Inversiones Mega Market** (`@inversionesmegamarket` · Av. Cuatricentenaria, al lado de Makro)
 
-## Funcionalidades incluidas
-- **Catálogo unificado con inventario independiente por sede (`EP · FM · MM`):** al confirmar un pedido se descuenta el stock atómicamente y cualquier producto en `0` cambia automáticamente a **`Agotado`** en tiempo real (incluso entre pestañas abiertas vía `BroadcastChannel` en modo piloto, o Supabase Realtime en producción).
-- **Centralización de ubicación y enrutamiento por cercanía (Haversine):** mapa interactivo de Barinas (Leaflet + OpenStreetMap), botón GPS con fallback amigable y selector de sectores de Barinas. Si las 3 sedes tienen el carrito completo, asigna automáticamente la más cercana; si la más cercana no tiene un producto, salta a la siguiente más cercana con stock completo (o muestra el desglose parcial sin romper el flujo).
-- **Despacho directo a WhatsApp por sede:** genera ticket estructurado con número de pedido, pin de Google Maps, productos, total en USD y referencia en Bs (BCV) dirigido al número de WhatsApp de la sede ganadora.
-- **Cuentas de usuario con correo electrónico:** registro/inicio de sesión por email, direcciones guardadas en Barinas, historial de pedidos y botón **Repetir pedido** con re-validación de stock.
-- **Panel de Administración por Sede (`admin.html`):** ajuste rápido de stock, marcar `Agotado`, importación/exportación CSV para sincronizar con el POS, gestión/cancelación de pedidos con reposición automática de stock y configuración de WhatsApp/tasa BCV.
-- **Activaciones y Degustaciones (`activaciones.html`):** formulario de pre-registro para marcas y promotores conectado a la bandeja de `admin.html`.
+## Funcionalidades incluidas (v2)
+- **Portada editorial enfocada en descubrimiento (`index.html`):** sin saturación de productos en el inicio — reúne tendencias de búsqueda, los **6 flyers promocionales reales** con `20% OFF` (que al hacer clic abren el buscador filtrando únicamente los productos de esa oferta), exploración por categorías, mapa GPS interactivo y los **concursos activos conectados a TikTok `@hipermercadoelplacer`**.
+- **Buscador inteligente predictivo (`buscar.html`):** página dedicada estilo Walmart con barra lateral colapsable de filtros (disponibilidad, sede, categoría, marca, precio USD, ofertas), predicción de lenguaje natural en español venezolano + tolerancia a errores tipográficos (ej. *«comida para perro»* → Mascotas / Dogourmet) y estado de error explícito si la consulta no guarda relación con ningún producto o categoría.
+- **Menú *«¿Cómo quieres tu pedido?»* estilo Walmart + Mapa GPS estilo Rappi/Dino:** mapa de Barinas con tiles de calles Google/OSM, botón GPS con geocodificación inversa (Nominatim), zonas rápidas y **pines con los logos reales de los 3 hipermercados** (incluyendo Mega Market en Av. Cuatricentenaria). Al elegir **Retiro en tienda**, el mapa GPS se oculta por completo y muestra las 3 sedes seleccionables.
+- **Tasa BCV oficial auto-actualizable:** consulta en vivo la tasa oficial del BCV (`ve.dolarapi.com/v1/dolares/oficial`) con respaldo automatizado mediante GitHub Actions (`scripts/sync_live.py` → `assets/data/live.json`) dos veces al día.
+- **Carrito inteligente con descuento atómico de inventario (`EP · FM · MM`):** enrutamiento por cercanía (Haversine) al hipermercado más cercano con stock completo, descuento instantáneo al confirmar pedido (`0` → `Agotado` en tiempo real vía `BroadcastChannel`), despacho directo a WhatsApp y soporte para **Pago Móvil (BCV), Cashea, Efectivo USD y Punto de Venta**.
+- **Cuentas de usuario con correo electrónico:** registro/inicio de sesión por email, direcciones guardadas, historial y botón **Repetir pedido** con re-validación de stock.
+- **Panel de Administración (`admin.html`) y Activaciones (`activaciones.html`):** gestión de inventario/CSV, pedidos con reposición automática al cancelar, botón de sincronización BCV en vivo y pre-registro para marcas/promotores.
 
 ## Pasar de Modo Piloto Local a Producción (Supabase)
 1. Crea un proyecto en [Supabase](https://supabase.com).
