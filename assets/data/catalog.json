@@ -1,0 +1,491 @@
+{
+  "categories": [
+    { "slug": "ofertas", "name": "Ofertas 20%" },
+    { "slug": "viveres", "name": "Víveres y Bebidas" },
+    { "slug": "carniceria", "name": "Carnicería y Charcutería" },
+    { "slug": "lacteos", "name": "Lácteos y Fríos" },
+    { "slug": "frutas", "name": "Frutas y Verduras" },
+    { "slug": "mascotas", "name": "Mascotas" },
+    { "slug": "bucal", "name": "Cuidado Bucal" },
+    { "slug": "femenino", "name": "Cuidado Femenino" },
+    { "slug": "cabello", "name": "Cuidado del Cabello" }
+  ],
+  "products": [
+    {
+      "id": "p-primor-tornillos-clasica",
+      "sku": "VIV-001",
+      "category": "viveres",
+      "name": "Pasta Corta Tornillos Clásica 1 kg",
+      "brand": "Primor",
+      "presentation": "1 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/viveres_pasta.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 2.24, "promoPrice": 1.79, "stock": 18 },
+        "fresh-market": { "price": 2.24, "promoPrice": 1.79, "stock": 14 },
+        "megamarket": { "price": 2.24, "promoPrice": 1.79, "stock": 22 }
+      }
+    },
+    {
+      "id": "p-primor-tornillos-esp",
+      "sku": "VIV-002",
+      "category": "viveres",
+      "name": "Pasta Corta Tornillos Especial 1 kg",
+      "brand": "Primor",
+      "presentation": "1 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/viveres_pasta.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 2.11, "promoPrice": 1.69, "stock": 12 },
+        "fresh-market": { "price": 2.11, "promoPrice": 1.69, "stock": 9 },
+        "megamarket": { "price": 2.11, "promoPrice": 1.69, "stock": 15 }
+      }
+    },
+    {
+      "id": "p-primor-vermicelli",
+      "sku": "VIV-003",
+      "category": "viveres",
+      "name": "Pasta Larga Vermicelli 1 kg",
+      "brand": "Primor",
+      "presentation": "1 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/viveres_pasta.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 2.01, "promoPrice": 1.61, "stock": 24 },
+        "fresh-market": { "price": 2.01, "promoPrice": 1.61, "stock": 16 },
+        "megamarket": { "price": 2.01, "promoPrice": 1.61, "stock": 20 }
+      }
+    },
+    {
+      "id": "p-harina-pan",
+      "sku": "VIV-004",
+      "category": "viveres",
+      "name": "Harina de Maíz Precocida Blanca 1 kg",
+      "brand": "Harina P.A.N.",
+      "presentation": "1 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/viveres_pasta.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 1.25, "promoPrice": null, "stock": 3 },
+        "fresh-market": { "price": 1.25, "promoPrice": null, "stock": 28 },
+        "megamarket": { "price": 1.22, "promoPrice": null, "stock": 40 }
+      }
+    },
+    {
+      "id": "p-mayonesa-mavesa",
+      "sku": "VIV-005",
+      "category": "viveres",
+      "name": "Mayonesa Clásica 355 ml",
+      "brand": "Mavesa",
+      "presentation": "355 ml",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/bebidas_lacteos.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 4.00, "promoPrice": 3.20, "stock": 10 },
+        "fresh-market": { "price": 4.00, "promoPrice": 3.20, "stock": 8 },
+        "megamarket": { "price": 4.00, "promoPrice": 3.20, "stock": 14 }
+      }
+    },
+    {
+      "id": "p-rikesa-original",
+      "sku": "LAC-001",
+      "category": "lacteos",
+      "name": "Queso Fundido Rikesa Original 200 g",
+      "brand": "Rikesa",
+      "presentation": "200 g",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/bebidas_lacteos.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 4.92, "promoPrice": 3.94, "stock": 2 },
+        "fresh-market": { "price": 4.92, "promoPrice": 3.94, "stock": 7 },
+        "megamarket": { "price": 4.92, "promoPrice": 3.94, "stock": 11 }
+      }
+    },
+    {
+      "id": "p-efe-napolitano",
+      "sku": "LAC-002",
+      "category": "lacteos",
+      "name": "Helado Napolitano 2 Galones",
+      "brand": "EFE",
+      "presentation": "2 Galones",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/helados_postres.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 20.58, "promoPrice": 16.46, "stock": 0 },
+        "fresh-market": { "price": 20.58, "promoPrice": 16.46, "stock": 4 },
+        "megamarket": { "price": 20.58, "promoPrice": 16.46, "stock": 6 }
+      }
+    },
+    {
+      "id": "p-rockstar-lata",
+      "sku": "VIV-006",
+      "category": "viveres",
+      "name": "Bebida Energizante Lata 355 ml",
+      "brand": "Rockstar",
+      "presentation": "355 ml",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/bebidas_refrescos.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 1.22, "promoPrice": 0.98, "stock": 30 },
+        "fresh-market": { "price": 1.22, "promoPrice": 0.98, "stock": 24 },
+        "megamarket": { "price": 1.22, "promoPrice": 0.98, "stock": 36 }
+      }
+    },
+    {
+      "id": "p-arroz-mary",
+      "sku": "VIV-007",
+      "category": "viveres",
+      "name": "Arroz Blanco Tipo I 1 kg",
+      "brand": "Mary",
+      "presentation": "1 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cafe_desayuno.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 1.48, "promoPrice": null, "stock": 25 },
+        "fresh-market": { "price": 1.48, "promoPrice": null, "stock": 20 },
+        "megamarket": { "price": 1.45, "promoPrice": null, "stock": 32 }
+      }
+    },
+    {
+      "id": "p-cafe-fama",
+      "sku": "VIV-008",
+      "category": "viveres",
+      "name": "Café Molido Tradicional 500 g",
+      "brand": "Fama de América",
+      "presentation": "500 g",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cafe_desayuno.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 5.90, "promoPrice": null, "stock": 14 },
+        "fresh-market": { "price": 5.85, "promoPrice": null, "stock": 11 },
+        "megamarket": { "price": 5.90, "promoPrice": null, "stock": 9 }
+      }
+    },
+    {
+      "id": "p-queso-llanero",
+      "sku": "LAC-003",
+      "category": "lacteos",
+      "name": "Queso Blanco Semiduro Llanero",
+      "brand": "Charcutería Fresca",
+      "presentation": "Por kg",
+      "unitType": "kg",
+      "minStep": 0.25,
+      "image": "./assets/products/panaderia_quesos.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 6.40, "promoPrice": null, "stock": 12 },
+        "fresh-market": { "price": 6.30, "promoPrice": null, "stock": 10 },
+        "megamarket": { "price": 6.20, "promoPrice": null, "stock": 16 }
+      }
+    },
+    {
+      "id": "p-leche-completa",
+      "sku": "LAC-004",
+      "category": "lacteos",
+      "name": "Leche Líquida Completa UHT 1 L",
+      "brand": "Los Andes",
+      "presentation": "1 L",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/bebidas_lacteos.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 2.15, "promoPrice": null, "stock": 16 },
+        "fresh-market": { "price": 2.15, "promoPrice": null, "stock": 12 },
+        "megamarket": { "price": 2.10, "promoPrice": null, "stock": 20 }
+      }
+    },
+    {
+      "id": "p-pechuga-pollo",
+      "sku": "CAR-001",
+      "category": "carniceria",
+      "name": "Pechuga de Pollo Fresca Sin Hueso",
+      "brand": "Carnicería",
+      "presentation": "Por kg",
+      "unitType": "kg",
+      "minStep": 0.5,
+      "image": "./assets/products/carniceria_frescos.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 5.40, "promoPrice": null, "stock": 18 },
+        "fresh-market": { "price": 5.20, "promoPrice": null, "stock": 15 },
+        "megamarket": { "price": 5.30, "promoPrice": null, "stock": 12 }
+      }
+    },
+    {
+      "id": "p-carne-primera",
+      "sku": "CAR-002",
+      "category": "carniceria",
+      "name": "Corte de Res de Primera (Solomo / Chocozuela)",
+      "brand": "Carnicería",
+      "presentation": "Por kg",
+      "unitType": "kg",
+      "minStep": 0.5,
+      "image": "./assets/products/carniceria_frescos.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 8.40, "promoPrice": null, "stock": 10 },
+        "fresh-market": { "price": 8.20, "promoPrice": null, "stock": 8 },
+        "megamarket": { "price": 8.10, "promoPrice": null, "stock": 14 }
+      }
+    },
+    {
+      "id": "p-jamon-pierna",
+      "sku": "CAR-003",
+      "category": "carniceria",
+      "name": "Jamón de Pierna Rebanado",
+      "brand": "Charcutería",
+      "presentation": "Por kg",
+      "unitType": "kg",
+      "minStep": 0.25,
+      "image": "./assets/products/carniceria_frescos.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 9.80, "promoPrice": null, "stock": 6 },
+        "fresh-market": { "price": 9.60, "promoPrice": null, "stock": 5 },
+        "megamarket": { "price": 9.50, "promoPrice": null, "stock": 8 }
+      }
+    },
+    {
+      "id": "p-tomate-perita",
+      "sku": "FRU-001",
+      "category": "frutas",
+      "name": "Tomate Perita Fresco Seleccionado",
+      "brand": "Frutería Barinas",
+      "presentation": "Por kg",
+      "unitType": "kg",
+      "minStep": 0.5,
+      "image": "./assets/products/frutas_verduras.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 2.10, "promoPrice": null, "stock": 20 },
+        "fresh-market": { "price": 1.95, "promoPrice": null, "stock": 26 },
+        "megamarket": { "price": 2.05, "promoPrice": null, "stock": 18 }
+      }
+    },
+    {
+      "id": "p-platano-maduro",
+      "sku": "FRU-002",
+      "category": "frutas",
+      "name": "Plátano Maduro del Llano",
+      "brand": "Frutería Barinas",
+      "presentation": "Por kg",
+      "unitType": "kg",
+      "minStep": 0.5,
+      "image": "./assets/products/frutas_verduras.webp",
+      "isPromo": false,
+      "inventory": {
+        "el-placer": { "price": 1.35, "promoPrice": null, "stock": 24 },
+        "fresh-market": { "price": 1.25, "promoPrice": null, "stock": 30 },
+        "megamarket": { "price": 1.30, "promoPrice": null, "stock": 22 }
+      }
+    },
+    {
+      "id": "p-dogourmet-pollo-4kg",
+      "sku": "MAS-001",
+      "category": "mascotas",
+      "name": "Alimento para Perros Pollo a la Brasa 4 kg",
+      "brand": "Dogourmet",
+      "presentation": "4 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/mascotas_alimento.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 23.04, "promoPrice": 18.43, "stock": 7 },
+        "fresh-market": { "price": 23.04, "promoPrice": 18.43, "stock": 5 },
+        "megamarket": { "price": 23.04, "promoPrice": 18.43, "stock": 9 }
+      }
+    },
+    {
+      "id": "p-dogourmet-parrilla-18kg",
+      "sku": "MAS-002",
+      "category": "mascotas",
+      "name": "Alimento para Perros Parrilla Mixta 18 kg",
+      "brand": "Dogourmet",
+      "presentation": "18 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/mascotas_alimento.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 82.16, "promoPrice": 65.73, "stock": 2 },
+        "fresh-market": { "price": 82.16, "promoPrice": 65.73, "stock": 0 },
+        "megamarket": { "price": 82.16, "promoPrice": 65.73, "stock": 4 }
+      }
+    },
+    {
+      "id": "p-dogourmet-carne-1kg",
+      "sku": "MAS-003",
+      "category": "mascotas",
+      "name": "Alimento para Perros Carne a la Parrilla 1 kg",
+      "brand": "Dogourmet",
+      "presentation": "1 kg",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/mascotas_alimento.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 6.46, "promoPrice": 5.17, "stock": 14 },
+        "fresh-market": { "price": 6.46, "promoPrice": 5.17, "stock": 12 },
+        "megamarket": { "price": 6.46, "promoPrice": 5.17, "stock": 16 }
+      }
+    },
+    {
+      "id": "p-oralb-3dwhite-90",
+      "sku": "BUC-001",
+      "category": "bucal",
+      "name": "Crema Dental 3D White 90 g",
+      "brand": "Oral-B",
+      "presentation": "90 g",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_bucal.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 3.50, "promoPrice": 2.80, "stock": 16 },
+        "fresh-market": { "price": 3.50, "promoPrice": 2.80, "stock": 12 },
+        "megamarket": { "price": 3.50, "promoPrice": 2.80, "stock": 18 }
+      }
+    },
+    {
+      "id": "p-oralb-cepillo-123",
+      "sku": "BUC-002",
+      "category": "bucal",
+      "name": "Cepillo Dental 1-2-3 (1 und)",
+      "brand": "Oral-B",
+      "presentation": "1 und",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_bucal.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 1.18, "promoPrice": 0.94, "stock": 25 },
+        "fresh-market": { "price": 1.18, "promoPrice": 0.94, "stock": 20 },
+        "megamarket": { "price": 1.18, "promoPrice": 0.94, "stock": 30 }
+      }
+    },
+    {
+      "id": "p-oralb-hilo-50m",
+      "sku": "BUC-003",
+      "category": "bucal",
+      "name": "Hilo Dental Essential 50 m",
+      "brand": "Oral-B",
+      "presentation": "50 m",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_bucal.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 3.80, "promoPrice": 3.04, "stock": 9 },
+        "fresh-market": { "price": 3.80, "promoPrice": 3.04, "stock": 6 },
+        "megamarket": { "price": 3.80, "promoPrice": 3.04, "stock": 10 }
+      }
+    },
+    {
+      "id": "p-always-dia-10",
+      "sku": "FEM-001",
+      "category": "femenino",
+      "name": "Toallas Ultra Suave Día 10 und",
+      "brand": "Always",
+      "presentation": "10 und",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_femenino.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 3.99, "promoPrice": 3.19, "stock": 14 },
+        "fresh-market": { "price": 3.99, "promoPrice": 3.19, "stock": 11 },
+        "megamarket": { "price": 3.99, "promoPrice": 3.19, "stock": 15 }
+      }
+    },
+    {
+      "id": "p-always-protectores-80",
+      "sku": "FEM-002",
+      "category": "femenino",
+      "name": "Protectores Diarios Regular 80 und",
+      "brand": "Always",
+      "presentation": "80 und",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_femenino.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 10.59, "promoPrice": 8.47, "stock": 6 },
+        "fresh-market": { "price": 10.59, "promoPrice": 8.47, "stock": 5 },
+        "megamarket": { "price": 10.59, "promoPrice": 8.47, "stock": 8 }
+      }
+    },
+    {
+      "id": "p-tampax-pearl-18",
+      "sku": "FEM-003",
+      "category": "femenino",
+      "name": "Tampax Pearl Regular 18 und",
+      "brand": "Tampax",
+      "presentation": "18 und",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_femenino.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 16.78, "promoPrice": 13.42, "stock": 0 },
+        "fresh-market": { "price": 16.78, "promoPrice": 13.42, "stock": 0 },
+        "megamarket": { "price": 16.78, "promoPrice": 13.42, "stock": 0 }
+      }
+    },
+    {
+      "id": "p-herbal-lavanda-400",
+      "sku": "CAB-001",
+      "category": "cabello",
+      "name": "Shampoo Lavanda 400 ml",
+      "brand": "Herbal Essences",
+      "presentation": "400 ml",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_cabello.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 8.23, "promoPrice": 6.58, "stock": 8 },
+        "fresh-market": { "price": 8.23, "promoPrice": 6.58, "stock": 7 },
+        "megamarket": { "price": 8.23, "promoPrice": 6.58, "stock": 10 }
+      }
+    },
+    {
+      "id": "p-pantene-restauracion-400",
+      "sku": "CAB-002",
+      "category": "cabello",
+      "name": "Shampoo Restauración 400 ml",
+      "brand": "Pantene",
+      "presentation": "400 ml",
+      "unitType": "unit",
+      "minStep": 1,
+      "image": "./assets/products/cuidado_cabello.webp",
+      "isPromo": true,
+      "inventory": {
+        "el-placer": { "price": 10.61, "promoPrice": 8.49, "stock": 11 },
+        "fresh-market": { "price": 10.61, "promoPrice": 8.49, "stock": 9 },
+        "megamarket": { "price": 10.61, "promoPrice": 8.49, "stock": 13 }
+      }
+    }
+  ]
+}

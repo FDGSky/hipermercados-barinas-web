@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Inventario y Pedidos — El Placer · Fresh Market · Mega Market</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="./assets/logos/fresh-market.webp" type="image/webp" />
+  <meta name="theme-color" content="#265D10" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261220a" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap">
+      <div class="cobrand-trio">
+        <a href="./index.html" class="cobrand-logo-link"><img src="./assets/logos/el-placer.webp" width="92" height="96" alt="El Placer" /></a>
+        <span class="cobrand-sep" aria-hidden="true"></span>
+        <a href="./index.html" class="cobrand-logo-link"><img src="./assets/logos/fresh-market.webp" width="104" height="80" alt="Fresh Market" /></a>
+        <span class="cobrand-sep" aria-hidden="true"></span>
+        <a href="./index.html" class="cobrand-logo-link is-mega"><img src="./assets/logos/mega-market.webp" width="126" height="48" alt="Mega Market" /></a>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <a href="./index.html" class="btn btn-outline btn-sm">← Volver a la tienda</a>
+        <a href="./activaciones.html" class="btn btn-soft btn-sm">Activaciones</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h1 class="sec-title" style="font-size:clamp(22px,3vw,30px)">Panel de Inventario, Pedidos y Sedes</h1>
+          <p class="sec-sub">Los cambios que hagas aquí actualizan la tienda al instante (incluso en otras pestañas abiertas) y marcan «Agotado» al llegar a 0.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <label for="admin-store-scope" class="sr-only">Filtrar por sede</label>
+          <select id="admin-store-scope" class="select-field" style="width:auto;min-height:40px">
+            <option value="all">Todas las sedes (Vista Socios)</option>
+            <option value="el-placer">Solo Hipermercado El Placer</option>
+            <option value="fresh-market">Solo Hipermercado Fresh Market</option>
+            <option value="megamarket">Solo Inversiones Mega Market</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="admin-kpis" class="admin-grid"></div>
+
+      <div class="cat-bar" id="admin-tabs" role="tablist">
+        <button type="button" class="cat-pill" data-tab="inventory" role="tab" aria-selected="true">Inventario y CSV</button>
+        <button type="button" class="cat-pill" data-tab="orders" role="tab" aria-selected="false">Pedidos y Despacho</button>
+        <button type="button" class="cat-pill" data-tab="activations" role="tab" aria-selected="false">Activaciones / Promotores</button>
+        <button type="button" class="cat-pill" data-tab="settings" role="tab" aria-selected="false">WhatsApp, BCV y Supabase</button>
+      </div>
+
+      <div id="admin-panel-mount"></div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/config.js?v=20261220a"></script>
+  <script src="./assets/store-engine.js?v=20261220a"></script>
+  <script>
+    (function () {
+      const E = window.HiperEngine;
+      let db = null;
+      let activeTab = "inventory";
+      let storeScope = "all";
+      let searchInv = "";
+
+      let toastTimer = null;
+      function toast(msg) {
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+      }
+
+      function renderKpis() {
+        const slugs = storeScope === "all" ? db.stores.map(s => s.slug) : [storeScope];
+        let totalSlots = 0;
+        let inStockSlots = 0;
+        let outSlots = 0;
+        db.products.forEach(p => {
+          slugs.forEach(sl => {
+            totalSlots++;
+            if ((p.inventory?.[sl]?.stock || 0) > 0) inStockSlots++;
+            else outSlots++;
+          });
+        });
+        const scopedOrders = storeScope === "all"
+          ? db.orders
+          : db.orders.filter(o => o.assignedStoreSlug === storeScope);
+
+        document.getElementById("admin-kpis").innerHTML = `
+          <div class="kpi-card"><span>Registros SKU × Sede</span><strong class="tabular">${totalSlots}</strong></div>
+          <div class="kpi-card"><span>Con Stock Activo</span><strong class="tabular" style="color:var(--brand)">${inStockSlots}</strong></div>
+          <div class="kpi-card"><span>Marcados Agotado</span><strong class="tabular" style="color:var(--promo)">${outSlots}</strong></div>
+          <div class="kpi-card"><span>Pedidos Registrados</span><strong class="tabular">${scopedOrders.length}</strong></div>
+        `;
+      }
+
+      function renderInventoryTab() {
+        const slugs = storeScope === "all" ? db.stores.map(s => s.slug) : [storeScope];
+        const q = searchInv.trim().toLowerCase();
+        const rows = [];
+        db.products.forEach(p => {
+          if (q && !`${p.sku} ${p.name} ${p.brand}`.toLowerCase().includes(q)) return;
+          slugs.forEach(sl => {
+            const store = db.stores.find(s => s.slug === sl);
+            const inv = p.inventory?.[sl];
+            if (!inv || !store) return;
+            rows.push({ p, store, inv });
+          });
+        });
+
+        return `
+          <div class="toolbar-row" style="margin-bottom:16px">
+            <div class="toolbar-filters" style="flex:1">
+              <input id="inv-search" class="input-field" style="max-width:320px;min-height:38px" type="search" value="${E.esc(searchInv)}" placeholder="Buscar SKU, producto o marca..." />
+              <label class="btn btn-soft btn-sm" style="cursor:pointer">
+                Importar CSV
+                <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden />
+              </label>
+              <button type="button" id="csv-export-btn" class="btn btn-outline btn-sm">Exportar CSV</button>
+            </div>
+            <span class="results-count tabular">${rows.length} filas</span>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Producto</th>
+                  <th>Sede</th>
+                  <th>Precio USD</th>
+                  <th>Stock</th>
+                  <th>Acciones rápidas</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows
+                  .map(({ p, store, inv }) => {
+                    const out = (Number(inv.stock) || 0) <= 0;
+                    const eff = E.getEffectivePrice(inv);
+                    return `
+                      <tr>
+                        <td class="tabular" style="font-weight:700;white-space:nowrap">${E.esc(p.sku)}</td>
+                        <td>
+                          <strong>${E.esc(p.brand)} ${E.esc(p.name)}</strong>
+                          <div style="font-size:12px;color:var(--muted)">${E.esc(p.presentation)}</div>
+                        </td>
+                        <td><span class="store-dot"><i></i>${E.esc(store.shortCode)} · ${E.esc(store.sector)}</span></td>
+                        <td class="tabular">
+                          <strong>${E.formatUsd(eff)}</strong>
+                          ${inv.promoPrice ? `<span style="font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:4px">${E.formatUsd(inv.price)}</span>` : ""}
+                        </td>
+                        <td class="tabular">
+                          <span class="badge ${out ? "badge-out" : inv.stock <= 5 ? "badge-low" : "badge-ok"}">
+                            ${out ? "Agotado (0)" : E.formatQty(inv.stock, p.unitType)}
+                          </span>
+                        </td>
+                        <td>
+                          <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <button type="button" class="btn btn-outline btn-sm" data-adj="-1" data-pid="${E.esc(p.id)}" data-sl="${E.esc(store.slug)}">-1</button>
+                            <button type="button" class="btn btn-outline btn-sm" data-adj="1" data-pid="${E.esc(p.id)}" data-sl="${E.esc(store.slug)}">+1</button>
+                            <button type="button" class="btn btn-soft btn-sm" data-adj="10" data-pid="${E.esc(p.id)}" data-sl="${E.esc(store.slug)}">+10</button>
+                            <button type="button" class="btn btn-danger-outline btn-sm" data-zero="1" data-pid="${E.esc(p.id)}" data-sl="${E.esc(store.slug)}">Agotar</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderOrdersTab() {
+        const list = storeScope === "all"
+          ? db.orders
+          : db.orders.filter(o => o.assignedStoreSlug === storeScope);
+
+        if (!list.length) {
+          return `
+            <div class="empty-box">
+              <h3>Todavía no hay pedidos registrados</h3>
+              <p>Haz un pedido de prueba desde la tienda principal para ver aquí el descuento de stock, el ticket de WhatsApp y la reposición al cancelar.</p>
+              <a href="./index.html" class="btn btn-primary">Ir a la tienda →</a>
+            </div>
+          `;
+        }
+
+        return `
+          <div style="display:flex;flex-direction:column;gap:12px">
+            ${list
+              .map(o => {
+                const canCancel = o.status !== "cancelled" && o.status !== "delivered";
+                return `
+                  <article class="hero-panel" style="padding:18px">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+                      <div>
+                        <strong class="tabular" style="font-size:16px">#${E.esc(o.orderNumber)} · ${E.esc(o.assignedStoreName)}</strong>
+                        <div style="font-size:13px;color:var(--muted)">
+                          ${E.esc(o.customerName)} (${E.esc(o.customerEmail)}) · ${E.esc(o.customerPhone)} · ${E.esc(o.deliverySector)} ${o.distanceKm != null ? `(${o.distanceKm.toFixed(1)} km)` : ""}
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px">
+                        <span class="badge ${o.status === "cancelled" ? "badge-out" : "badge-ok"}">${E.esc(o.status)}</span>
+                        <strong class="tabular" style="font-size:17px">${E.formatUsd(o.subtotalUsd)}</strong>
+                      </div>
+                    </div>
+                    <ul style="margin:6px 0;padding-left:18px;font-size:13.5px;color:var(--ink-2)">
+                      ${o.items.map(it => `<li>${E.formatQty(it.qty, it.unitType)} × ${E.esc(it.brand)} ${E.esc(it.name)} — ${E.formatUsd(it.lineTotal)}</li>`).join("")}
+                    </ul>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      ${o.status === "pending_whatsapp" ? `<button type="button" class="btn btn-primary btn-sm" data-order-confirm="${E.esc(o.id)}">Marcar Confirmado</button>` : ""}
+                      ${canCancel ? `<button type="button" class="btn btn-danger-outline btn-sm" data-order-cancel="${E.esc(o.id)}">Cancelar y devolver stock</button>` : ""}
+                    </div>
+                  </article>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderActivationsTab() {
+        const acts = (db.activations || []).filter(
+          a => storeScope === "all" || a.storeSlug === storeScope
+        );
+        if (!acts.length) {
+          return `
+            <div class="empty-box">
+              <h3>Sin solicitudes de activaciones aún</h3>
+              <p>Cuando un promotor registre una degustación en tienda desde activaciones.html, aparecerá aquí organizada por sucursal.</p>
+              <a href="./activaciones.html" class="btn btn-primary">Abrir formulario de promotores</a>
+            </div>
+          `;
+        }
+        return `
+          <div style="display:flex;flex-direction:column;gap:12px">
+            ${acts
+              .map(
+                a => `
+                <article class="hero-panel" style="padding:18px">
+                  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                    <strong>${E.esc(a.brandName)} · ${E.esc(a.storeName)}</strong>
+                    <span class="badge badge-ok">${E.esc(a.activityDate)} · ${E.esc(a.scheduleText)}</span>
+                  </div>
+                  <div style="font-size:13.5px;color:var(--ink-2)">
+                    Supervisor: <strong>${E.esc(a.supervisorName)}</strong> (${E.esc(a.supervisorPhone)}) · Promotor: <strong>${E.esc(a.promoterName)}</strong> (${E.esc(a.promoterPhone)})
+                  </div>
+                  ${a.notes ? `<div style="font-size:13px;color:var(--muted)">Notas: ${E.esc(a.notes)}</div>` : ""}
+                </article>`
+              )
+              .join("")}
+          </div>
+        `;
+      }
+
+      function renderSettingsTab() {
+        return `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">
+            <div class="hero-panel">
+              <div>
+                <h2 style="margin:0 0 8px;font-size:18px">WhatsApp y Coordenadas de las 3 Sedes</h2>
+                <p class="sec-sub" style="margin-bottom:16px">Formato WhatsApp E.164 sin símbolo + (ej. 584141234567). Al guardarlo, los pedidos redirigen directo al WhatsApp real de esa sede.</p>
+                <form id="stores-settings-form" style="display:flex;flex-direction:column;gap:14px">
+                  ${db.stores
+                    .map(
+                      s => `
+                      <div style="padding:12px;border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;gap:8px">
+                        <strong>${E.esc(s.name)} (${E.esc(s.sector)})</strong>
+                        <div class="field">
+                          <label for="wa-${E.esc(s.slug)}">WhatsApp pedidos (${E.esc(s.shortCode)})</label>
+                          <input id="wa-${E.esc(s.slug)}" name="wa_${E.esc(s.slug)}" class="input-field" type="tel" inputmode="numeric" value="${E.esc(s.whatsappE164 || "")}" placeholder="Ej. 584141234567" />
+                        </div>
+                        <div class="form-grid">
+                          <div class="field">
+                            <label for="lat-${E.esc(s.slug)}">Latitud GPS</label>
+                            <input id="lat-${E.esc(s.slug)}" name="lat_${E.esc(s.slug)}" class="input-field tabular" type="number" step="0.000001" value="${E.esc(s.lat)}" />
+                          </div>
+                          <div class="field">
+                            <label for="lng-${E.esc(s.slug)}">Longitud GPS</label>
+                            <input id="lng-${E.esc(s.slug)}" name="lng_${E.esc(s.slug)}" class="input-field tabular" type="number" step="0.000001" value="${E.esc(s.lng)}" />
+                          </div>
+                        </div>
+                      </div>`
+                    )
+                    .join("")}
+                  <button type="submit" class="btn btn-primary">Guardar configuración de sedes</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="hero-panel" style="justify-content:flex-start">
+              <div>
+                <h2 style="margin:0 0 8px;font-size:18px">Tasa BCV y Base de Datos</h2>
+                <form id="bcv-form" style="display:flex;gap:8px;align-items:flex-end;margin-bottom:20px">
+                  <div class="field" style="flex:1">
+                    <label for="bcv-input">Tasa USD / Bs (BCV)</label>
+                    <input id="bcv-input" class="input-field tabular" type="number" step="0.01" min="1" value="${E.esc(db.bcvRate)}" />
+                  </div>
+                  <button type="submit" class="btn btn-primary">Actualizar tasa</button>
+                </form>
+
+                <div class="routing-box" style="margin-bottom:16px">
+                  <strong>Conexión a Supabase (Producción)</strong>
+                  <p>Estado actual: <strong>${E.isSupabaseConfigured() ? "Conectado a Supabase" : "Modo Piloto Local activo"}</strong>.</p>
+                  <p>Para pasar a base de datos multiusuario en la nube: crea un proyecto gratuito en Supabase, ejecuta el archivo <code>supabase/schema.sql</code> incluido en este repositorio y pega tu URL + Anon Key en <code>assets/config.js</code>.</p>
+                </div>
+
+                <button type="button" id="reset-pilot-btn" class="btn btn-danger-outline btn-sm">Restaurar catálogo piloto inicial</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        renderKpis();
+        document.querySelectorAll("#admin-tabs .cat-pill").forEach(b => {
+          b.setAttribute("aria-selected", String(b.dataset.tab === activeTab));
+        });
+        const mount = document.getElementById("admin-panel-mount");
+        if (activeTab === "inventory") mount.innerHTML = renderInventoryTab();
+        else if (activeTab === "orders") mount.innerHTML = renderOrdersTab();
+        else if (activeTab === "activations") mount.innerHTML = renderActivationsTab();
+        else mount.innerHTML = renderSettingsTab();
+      }
+
+      document.getElementById("admin-store-scope").addEventListener("change", e => {
+        storeScope = e.target.value;
+        render();
+      });
+
+      document.getElementById("admin-tabs").addEventListener("click", e => {
+        const b = e.target.closest("[data-tab]");
+        if (!b) return;
+        activeTab = b.dataset.tab;
+        render();
+      });
+
+      document.addEventListener("input", e => {
+        if (e.target.id === "inv-search") {
+          searchInv = e.target.value;
+          render();
+          const inp = document.getElementById("inv-search");
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        }
+      });
+
+      document.addEventListener("change", async e => {
+        if (e.target.id === "csv-file-input" && e.target.files?.[0]) {
+          const text = await e.target.files[0].text();
+          const res = await E.bulkImportCsv(text);
+          if (!res.ok) toast(res.error);
+          else {
+            db = await E.initDb();
+            render();
+            toast(`CSV importado: ${res.updated} registros actualizados (${res.skipped} omitidos).`);
+          }
+        }
+      });
+
+      document.addEventListener("click", async e => {
+        const adj = e.target.closest("[data-adj]");
+        if (adj) {
+          const pid = adj.dataset.pid;
+          const sl = adj.dataset.sl;
+          const p = db.products.find(x => x.id === pid);
+          const cur = Number(p?.inventory?.[sl]?.stock) || 0;
+          const step = Number(adj.dataset.adj) * (Math.abs(Number(adj.dataset.adj)) === 1 ? (p?.minStep || 1) : 1);
+          await E.updateInventoryItem(pid, sl, { stock: Math.max(0, cur + step) });
+          db = await E.initDb();
+          render();
+          toast("Stock actualizado en tiempo real.");
+          return;
+        }
+        const z = e.target.closest("[data-zero]");
+        if (z) {
+          await E.updateInventoryItem(z.dataset.pid, z.dataset.sl, { stock: 0 });
+          db = await E.initDb();
+          render();
+          toast("Producto marcado como Agotado (0) en esa sede.");
+          return;
+        }
+        if (e.target.id === "csv-export-btn") {
+          const csv = E.exportInventoryCsv(db, storeScope);
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `inventario_${storeScope}.csv`;
+          a.click();
+          toast("Archivo CSV descargado.");
+          return;
+        }
+        const cf = e.target.closest("[data-order-confirm]");
+        if (cf) {
+          await E.markOrderStatus(cf.dataset.orderConfirm, "confirmed");
+          db = await E.initDb();
+          render();
+          toast("Pedido marcado como confirmado.");
+          return;
+        }
+        const cn = e.target.closest("[data-order-cancel]");
+        if (cn) {
+          const res = await E.cancelOrderAndRestore(cn.dataset.orderCancel);
+          db = await E.initDb();
+          render();
+          toast(res.ok ? "Pedido cancelado y stock devuelto al inventario." : res.error);
+          return;
+        }
+        if (e.target.id === "reset-pilot-btn") {
+          db = await E.resetPilotDb();
+          render();
+          toast("Catálogo piloto restaurado.");
+        }
+      });
+
+      document.addEventListener("submit", async e => {
+        if (e.target.id === "stores-settings-form") {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          for (const s of db.stores) {
+            await E.updateStoreSettings(s.slug, {
+              whatsappE164: fd.get("wa_" + s.slug),
+              lat: Number(fd.get("lat_" + s.slug)),
+              lng: Number(fd.get("lng_" + s.slug))
+            });
+          }
+          db = await E.initDb();
+          render();
+          toast("Configuración de las 3 sedes guardada.");
+          return;
+        }
+        if (e.target.id === "bcv-form") {
+          e.preventDefault();
+          const val = Number(document.getElementById("bcv-input").value);
+          const res = await E.updateBcvRate(val);
+          if (!res.ok) toast(res.error);
+          else {
+            db = await E.initDb();
+            render();
+            toast(`Tasa BCV actualizada a ${E.formatBs(res.bcvRate)}.`);
+          }
+        }
+      });
+
+      async function boot() {
+        db = await E.initDb();
+        render();
+        E.subscribe(async () => {
+          db = await E.initDb();
+          render();
+        });
+      }
+      boot();
+    })();
+  </script>
+</body>
+</html>
