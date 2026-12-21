@@ -169,12 +169,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--nearest-color, #EA580C);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--accent-gold);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.42);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
 }
 .fulfillment-copy {
   display: flex;
@@ -2359,12 +2361,66 @@ button, input, select, textarea { font: inherit; color: inherit; }
   letter-spacing: 0.04em;
 }
 .user-map-dot {
-  width: 20px;
-  height: 20px;
+  position: relative;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #EA580C;
+  background: var(--user-dot-color, #EA580C);
   border: 3px solid #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35), 0 3px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--user-dot-color, #EA580C) 38%, transparent), 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+.user-map-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2.5px solid var(--user-dot-color, #EA580C);
+  opacity: 0.55;
+  animation: heroDotPulse 2s ease-out infinite;
+  pointer-events: none;
+}
+.nearest-dot-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--user-dot-color, #EA580C);
+  vertical-align: middle;
+  margin-right: 4px;
+  transition: background-color 220ms ease;
+}
+.map-hero-stage { cursor: crosshair; }
+.hero-store-dot { z-index: 10; }
+.hero-user-dot {
+  position: absolute;
+  left: var(--user-x, 40%);
+  top: var(--user-y, 55%);
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--user-dot-color, #EA580C);
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--user-dot-color, #EA580C) 38%, transparent), 0 4px 14px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  transition: left 280ms var(--ease-out), top 280ms var(--ease-out), background-color 220ms ease, box-shadow 220ms ease;
+}
+.hero-user-dot::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2.5px solid var(--user-dot-color, #EA580C);
+  opacity: 0.6;
+  animation: heroDotPulse 2s ease-out infinite;
+}
+.fulfillment-ico[data-nearest-store="megamarket"],
+.user-map-dot[data-nearest-store="megamarket"],
+.hero-user-dot[data-nearest-store="megamarket"] {
+  --nearest-color: #1D4ED8;
+  --user-dot-color: #1D4ED8;
 }
 
 /* ===== RESPONSIVE (TABLET & 375PX MOBILE) ===== */

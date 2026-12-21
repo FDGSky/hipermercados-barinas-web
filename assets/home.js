@@ -45,12 +45,32 @@
     }
   ];
 
+  // Verified linear Mercator projection of barinas-map-hero.webp anchored at El Placer
+  const HERO_REF = { lat: 8.617188, lng: -70.251953, leftPct: 40.63, topPct: 58.53, dLeftPerLng: 872.2, dTopPerLat: -2352.7 };
+
+  function latLngToHeroPct(lat, lng) {
+    const rawLeft = HERO_REF.leftPct + (lng - HERO_REF.lng) * HERO_REF.dLeftPerLng;
+    const rawTop = HERO_REF.topPct + (lat - HERO_REF.lat) * HERO_REF.dTopPerLat;
+    return {
+      leftPct: Math.min(96, Math.max(4, rawLeft)),
+      topPct: Math.min(94, Math.max(6, rawTop))
+    };
+  }
+
+  function heroPctToLatLng(leftPct, topPct) {
+    return {
+      lat: Number((HERO_REF.lat + (topPct - HERO_REF.topPct) / HERO_REF.dTopPerLat).toFixed(6)),
+      lng: Number((HERO_REF.lng + (leftPct - HERO_REF.leftPct) / HERO_REF.dLeftPerLng).toFixed(6))
+    };
+  }
+
   function renderHeroMapDots() {
     const mount = document.getElementById("hero-map-dots");
     if (!mount || !db) return;
     const loc = E.getLocation();
     const stores = E.getStoresWithDistance(db, loc);
-    mount.innerHTML = stores
+    const nearest = stores[0];
+    const storeDotsHtml = stores
       .map(s => {
         const pin = s.heroPin || { leftPct: 50, topPct: 50 };
         const shortName = s.name.replace("Hipermercado ", "").replace("Inversiones ", "");
@@ -72,6 +92,25 @@
         `;
       })
       .join("");
+
+    let userDotHtml = "";
+    if (loc.fulfillmentMode !== "pickup" && nearest && Number.isFinite(loc.lat) && Number.isFinite(loc.lng)) {
+      const pos = latLngToHeroPct(loc.lat, loc.lng);
+      const nearShort = nearest.name.replace("Hipermercado ", "").replace("Inversiones ", "");
+      const col = nearest.color || "#EA580C";
+      userDotHtml = `
+        <div
+          id="hero-user-dot"
+          class="hero-user-dot"
+          data-nearest-store="${E.esc(nearest.slug)}"
+          style="--user-x:${pos.leftPct.toFixed(2)}%;--user-y:${pos.topPct.toFixed(2)}%;--user-dot-color:${E.esc(col)}"
+          title="Tu ubicación en Barinas · Más cercana: ${E.esc(nearShort)}"
+          aria-label="Tu ubicación en Barinas · Más cercana: ${E.esc(nearShort)}"
+        ></div>
+      `;
+    }
+
+    mount.innerHTML = storeDotsHtml + userDotHtml;
   }
 
   function mountCarousel({ shellId, trackId, dotsId, prevId, nextId, count, intervalMs }) {
@@ -325,6 +364,27 @@
   }
 
   function bindHomeEvents() {
+    document.querySelector(".map-hero-stage")?.addEventListener("click", e => {
+      if (e.target.closest("a, button")) return;
+      const stage = e.currentTarget;
+      const rect = stage.getBoundingClientRect();
+      const leftPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const topPct = ((e.clientY - rect.top) / rect.height) * 100;
+      const { lat, lng } = heroPctToLatLng(leftPct, topPct);
+      const near = E.getStoresWithDistance(db, { lat, lng })[0];
+      E.setLocation({
+        sectorId: "custom",
+        sectorName: near ? `Cerca de ${near.name.replace("Hipermercado ", "").replace("Inversiones ", "")}` : "Punto en Barinas",
+        lat,
+        lng,
+        source: "map",
+        fulfillmentMode: "delivery"
+      });
+      if (near) {
+        UI.showToast(`Ubicación actualizada · Sede más cercana: ${near.name.replace("Hipermercado ", "").replace("Inversiones ", "")}`);
+      }
+    });
+
     document.getElementById("tt-playlist")?.addEventListener("click", e => {
       const btn = e.target.closest("[data-tt-idx]");
       if (!btn) return;

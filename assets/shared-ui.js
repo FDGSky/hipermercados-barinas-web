@@ -105,24 +105,55 @@
         );
     });
 
-    // Draggable User Delivery Pin
-    const userIcon = global.L.divIcon({
-      className: "user-pin-wrapper",
-      html: `<div class="user-map-dot" title="Tu ubicación de entrega"></div>`,
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
-    });
+    function getNearestForCoords(lat, lng) {
+      const ranked = E.getStoresWithDistance(db || { stores }, { lat, lng });
+      return ranked[0] || stores[0] || { slug: "el-placer", name: "Hipermercado El Placer", color: "#EA580C", distanceKm: 0 };
+    }
+
+    function buildUserDotIcon(nearest) {
+      const col = (nearest && nearest.color) || "#EA580C";
+      const shortName = nearest ? nearest.name.replace("Hipermercado ", "").replace("Inversiones ", "") : "El Placer";
+      return global.L.divIcon({
+        className: "user-pin-wrapper",
+        html: `<div class="user-map-dot" data-nearest-store="${E.esc(nearest?.slug || "")}" style="--user-dot-color:${E.esc(col)}" title="Tu ubicación · Más cercana: ${E.esc(shortName)}"></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+    }
+
+    function updateUserMarkerAppearance(lat, lng) {
+      const near = getNearestForCoords(lat, lng);
+      const col = near.color || "#EA580C";
+      const dotEl = userMarker.getElement()?.querySelector(".user-map-dot");
+      if (dotEl) {
+        dotEl.style.setProperty("--user-dot-color", col);
+        dotEl.dataset.nearestStore = near.slug || "";
+      } else {
+        userMarker.setIcon(buildUserDotIcon(near));
+      }
+      const distStr = near.distanceKm != null ? `${near.distanceKm.toFixed(1)} km` : "";
+      userMarker.setPopupContent(
+        `<strong>Tu ubicación en Barinas</strong><br>Más cercana: <strong style="color:${E.esc(col)}">${E.esc(near.name)}</strong>${distStr ? ` (${distStr})` : ""}`
+      );
+      return near;
+    }
+
+    // Draggable User Delivery Pin (color dynamically matches the nearest hypermarket!)
+    const initialNearest = getNearestForCoords(loc.lat, loc.lng);
     const userMarker = global.L.marker([loc.lat, loc.lng], {
       draggable: true,
-      icon: userIcon,
+      icon: buildUserDotIcon(initialNearest),
       zIndexOffset: 500
     })
       .addTo(map)
-      .bindPopup("<strong>Tu ubicación en Barinas</strong><br>Arrastra el pin o toca el mapa.");
+      .bindPopup(
+        `<strong>Tu ubicación en Barinas</strong><br>Más cercana: <strong style="color:${E.esc(initialNearest.color || "#EA580C")}">${E.esc(initialNearest.name)}</strong>`
+      );
 
     async function applyMapPoint(lat, lng) {
       const cLat = Number(lat.toFixed(6));
       const cLng = Number(lng.toFixed(6));
+      const near = updateUserMarkerAppearance(cLat, cLng);
       E.setLocation({
         sectorId: "custom",
         sectorName: "Punto seleccionado en Barinas",
@@ -138,16 +169,22 @@
           E.setLocation({ sectorName: resolved });
         }
       }
+      return near;
     }
 
-    map.on("click", ev => {
-      applyMapPoint(ev.latlng.lat, ev.latlng.lng);
-      showToast("Pin de entrega actualizado — recalculando sede más cercana.");
+    map.on("click", async ev => {
+      const near = await applyMapPoint(ev.latlng.lat, ev.latlng.lng);
+      showToast(`Sede más cercana: ${near.name.replace("Hipermercado ", "").replace("Inversiones ", "")}`);
     });
-    userMarker.on("dragend", () => {
+    // Live color update while dragging the marker across Barinas!
+    userMarker.on("drag", () => {
       const pos = userMarker.getLatLng();
-      applyMapPoint(pos.lat, pos.lng);
-      showToast("Pin movido — recalculando sede más cercana.");
+      updateUserMarkerAppearance(pos.lat, pos.lng);
+    });
+    userMarker.on("dragend", async () => {
+      const pos = userMarker.getLatLng();
+      const near = await applyMapPoint(pos.lat, pos.lng);
+      showToast(`Sede más cercana: ${near.name.replace("Hipermercado ", "").replace("Inversiones ", "")}`);
     });
 
     if (boundsPts.length >= 2) {
@@ -161,6 +198,7 @@
       sync(nextLoc) {
         const l = nextLoc || E.getLocation();
         userMarker.setLatLng([l.lat, l.lng]);
+        updateUserMarkerAppearance(l.lat, l.lng);
       },
       invalidate() {
         setTimeout(() => {
@@ -580,7 +618,14 @@
       accLabel.textContent = user ? user.fullName.split(" ")[0] : "Mi Cuenta";
     }
 
-    // Walmart pill summary
+    // Walmart pill summary + dynamic color pin matching nearest / selected hypermarket
+    const activeStore = loc.fulfillmentMode === "pickup" ? pickupStore : nearest;
+    const activeColor = (activeStore && activeStore.color) || "#EA580C";
+    const fpIco = document.querySelector("#fulfillment-trigger .fulfillment-ico");
+    if (fpIco) {
+      fpIco.style.setProperty("--nearest-color", activeColor);
+      fpIco.dataset.nearestStore = activeStore ? activeStore.slug : "";
+    }
     const sumEl = document.getElementById("fp-summary-text");
     if (sumEl) {
       if (loc.fulfillmentMode === "pickup") {
@@ -609,7 +654,7 @@
       });
       const nearName = document.getElementById("fp-nearest-name");
       if (nearName && nearest) {
-        nearName.textContent = `${nearest.name.replace("Hipermercado ", "").replace("Inversiones ", "")} (${nearest.distanceKm?.toFixed(1)} km)`;
+        nearName.innerHTML = `<i class="nearest-dot-swatch" style="--user-dot-color:${E.esc(nearest.color || "#EA580C")}" aria-hidden="true"></i>${E.esc(nearest.name.replace("Hipermercado ", "").replace("Inversiones ", ""))} (${nearest.distanceKm?.toFixed(1)} km)`;
       }
       const gmLink = document.getElementById("fp-gmaps-link");
       if (gmLink) gmLink.href = `https://maps.google.com/?q=${loc.lat},${loc.lng}`;
