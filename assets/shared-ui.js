@@ -318,22 +318,29 @@
           </div>
         </div>
 
-        <nav class="subnav-bar" aria-label="Navegación principal">
-          <div class="wrap subnav-inner">
-            <div class="subnav-links">
-              <a href="./index.html" class="subnav-link" ${isHome ? 'aria-current="page"' : ""}>Inicio</a>
-              <a href="./buscar.html" class="subnav-link" ${isSearch ? 'aria-current="page"' : ""}>Buscar productos</a>
-              <a href="./buscar.html?promo=all" class="subnav-link is-promo">Ofertas 20%</a>
-              <a href="${isHome ? "#flyers" : "./index.html#flyers"}" class="subnav-link">Flyers</a>
-              <a href="${isHome ? "#categorias" : "./index.html#categorias"}" class="subnav-link">Categorías</a>
-              <a href="${isHome ? "#concursos" : "./index.html#concursos"}" class="subnav-link">Concursos TikTok</a>
-              <a href="./activaciones.html" class="subnav-link">Promotores</a>
-              <a href="./admin.html" class="subnav-link">Panel Stock</a>
+        <nav id="megamenu-bar" class="megamenu-bar" aria-label="Categorías y navegación principal">
+          <div class="wrap megamenu-inner">
+            <div class="megamenu-nav" role="menubar">
+              ${(CFG.MEGA_MENU || [])
+                .map(
+                  cat => `
+                  <button type="button" class="mm-trigger" data-mm-id="${E.esc(cat.id)}" aria-expanded="false" aria-controls="megamenu-panel">
+                    <span>${E.esc(cat.label)}</span>
+                    <span class="mm-caret" aria-hidden="true">▾</span>
+                  </button>`
+                )
+                .join("")}
+              <a href="./buscar.html?promo=all" class="mm-link is-promo">Ofertas 20%</a>
+              <a href="${isHome ? "#concursos" : "./index.html#concursos"}" class="mm-link">Concursos</a>
+              <a href="./activaciones.html" class="mm-link">Promotores</a>
             </div>
             <span id="bcv-live-pill" class="bcv-live-pill tabular" title="Tasa oficial del Banco Central de Venezuela actualizada automáticamente">
               <i aria-hidden="true"></i>
-              <span id="bcv-live-text">BCV: Bs. ${Number(CFG.DEFAULT_BCV_RATE || 940.77).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              <span id="bcv-live-text">Tasa BCV: Bs. ${Number(CFG.DEFAULT_BCV_RATE || 947.40).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </span>
+          </div>
+          <div id="megamenu-panel" class="megamenu-panel" role="region" aria-label="Subcategorías de productos" hidden>
+            <div class="wrap" id="megamenu-panel-inner"></div>
           </div>
         </nav>
       </header>
@@ -371,12 +378,11 @@
             <div>
               <h3 class="footer-h">Explorar</h3>
               <ul class="footer-list">
-                <li><a href="./buscar.html">Buscador inteligente</a></li>
+                <li><a href="./buscar.html">Buscador de productos</a></li>
                 <li><a href="./buscar.html?promo=all">Todas las ofertas 20%</a></li>
                 <li><a href="./index.html#flyers">Flyers promocionales</a></li>
                 <li><a href="./index.html#concursos">Concursos activos</a></li>
-                <li><a href="./activaciones.html">Activaciones y Promotores</a></li>
-                <li><a href="./admin.html">Panel de Stock (Admin)</a></li>
+                <li><a href="./activaciones.html">Activaciones y Degustaciones</a></li>
               </ul>
             </div>
             <div>
@@ -486,6 +492,7 @@
     const btn = document.getElementById("fulfillment-trigger");
     const pop = document.getElementById("fulfillment-popover");
     if (!btn || !pop) return;
+    if (open) closeMegaMenu();
     pop.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
     if (open) {
@@ -497,6 +504,58 @@
         fpMapController?.invalidate();
       }
     }
+  }
+
+  let activeMegaId = null;
+  let megaCloseTimer = null;
+
+  function closeMegaMenu() {
+    clearTimeout(megaCloseTimer);
+    activeMegaId = null;
+    const panel = document.getElementById("megamenu-panel");
+    if (panel) panel.hidden = true;
+    document.querySelectorAll(".mm-trigger").forEach(btn => btn.setAttribute("aria-expanded", "false"));
+  }
+
+  function openMegaMenu(catId) {
+    clearTimeout(megaCloseTimer);
+    const cat = (CFG.MEGA_MENU || []).find(c => c.id === catId);
+    const panel = document.getElementById("megamenu-panel");
+    const inner = document.getElementById("megamenu-panel-inner");
+    if (!cat || !panel || !inner) return;
+    setFulfillmentPopover(false);
+    const sDropdown = document.getElementById("search-dropdown");
+    if (sDropdown) sDropdown.hidden = true;
+
+    activeMegaId = catId;
+    document.querySelectorAll(".mm-trigger").forEach(btn => {
+      btn.setAttribute("aria-expanded", String(btn.dataset.mmId === catId));
+    });
+
+    const cols = cat.columns || [];
+    const colCount = Math.min(4, Math.max(2, cols.length));
+    inner.innerHTML = `
+      <div class="megamenu-cols" style="--mm-cols:${colCount}">
+        ${cols
+          .map(
+            col => `
+            <div class="mm-col">
+              <h4>${E.esc(col.heading)}</h4>
+              <ul>
+                ${(col.links || [])
+                  .map(l => `<li><a href="${E.esc(l.href)}">${E.esc(l.label)}</a></li>`)
+                  .join("")}
+              </ul>
+            </div>`
+          )
+          .join("")}
+      </div>
+      <div class="mm-panel-foot">
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600">Inventario verificado en El Placer · Fresh Market · Mega Market</span>
+        <a href="${E.esc(cat.href)}" class="btn btn-primary btn-sm">Ver todo en ${E.esc(cat.label)} →</a>
+      </div>
+    `;
+    panel.hidden = false;
   }
 
   // === SYNC HEADER, WALMART POPOVER & LIVE BCV ===
@@ -1070,6 +1129,39 @@
       });
     }
 
+    // Farmatodo-style Mega-Menu interactions (hover on desktop, click toggle on all devices)
+    const mmBar = document.getElementById("megamenu-bar");
+    const mmPanel = document.getElementById("megamenu-panel");
+    let mmHoverOpenedAt = 0;
+    if (mmBar) {
+      mmBar.querySelectorAll(".mm-trigger").forEach(btn => {
+        btn.addEventListener("pointerenter", e => {
+          if (e.pointerType === "mouse") {
+            const wasClosed = !mmPanel || mmPanel.hidden || activeMegaId !== btn.dataset.mmId;
+            openMegaMenu(btn.dataset.mmId);
+            if (wasClosed) mmHoverOpenedAt = Date.now();
+          }
+        });
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const id = btn.dataset.mmId;
+          const justOpenedByHover = activeMegaId === id && Date.now() - mmHoverOpenedAt < 450;
+          if (activeMegaId === id && mmPanel && !mmPanel.hidden && !justOpenedByHover) {
+            closeMegaMenu();
+          } else {
+            openMegaMenu(id);
+          }
+        });
+      });
+      mmBar.addEventListener("pointerleave", e => {
+        if (e.pointerType === "mouse") {
+          clearTimeout(megaCloseTimer);
+          megaCloseTimer = setTimeout(closeMegaMenu, 170);
+        }
+      });
+      mmBar.addEventListener("pointerenter", () => clearTimeout(megaCloseTimer));
+    }
+
     // Close popovers / dropdowns when clicking outside
     document.addEventListener("click", e => {
       const fWrap = document.getElementById("fulfillment-wrap");
@@ -1081,6 +1173,10 @@
       const sWrap = document.getElementById("global-search-wrap");
       if (sWrap && sDropdown && !sDropdown.hidden && !sWrap.contains(e.target)) {
         sDropdown.hidden = true;
+      }
+
+      if (mmBar && mmPanel && !mmPanel.hidden && !mmBar.contains(e.target)) {
+        closeMegaMenu();
       }
 
       // Zone chip click (works in popover AND home map!)
@@ -1254,6 +1350,7 @@
     // Escape closes everything cleanly
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
+      closeMegaMenu();
       setFulfillmentPopover(false);
       if (sDropdown) sDropdown.hidden = true;
       setCartDrawer(false);

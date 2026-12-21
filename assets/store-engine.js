@@ -9,16 +9,16 @@
 (function (global) {
   "use strict";
 
-  const STORAGE_KEY = "hiper_barinas_db_v2";
+  const STORAGE_KEY = "hiper_barinas_db_v3";
   const SESSION_KEY = "hiper_barinas_session_v1";
   const CART_KEY = "hiper_barinas_cart_v1";
   const LOC_KEY = "hiper_barinas_loc_v2";
-  const SYNC_CHANNEL = "hiper_barinas_sync_v2";
+  const SYNC_CHANNEL = "hiper_barinas_sync_v3";
 
   const CFG = global.HIPER_CONFIG || {
     STORES: [],
     BARINAS_SECTORS: [],
-    DEFAULT_BCV_RATE: 940.77,
+    DEFAULT_BCV_RATE: 947.40,
     FLYERS: [],
     TRENDING_SEARCHES: []
   };
@@ -172,7 +172,7 @@
 
   async function fetchSeedCatalog() {
     if (seedCatalogCache) return seedCatalogCache;
-    const res = await fetch("./assets/data/catalog.json?v=20261220b");
+    const res = await fetch("./assets/data/catalog.json?v=20261221a");
     if (!res.ok) throw new Error("No se pudo cargar el catálogo base.");
     seedCatalogCache = await res.json();
     return seedCatalogCache;
@@ -192,8 +192,8 @@
 
   function buildInitialDb(catalog) {
     return {
-      version: 2,
-      bcvRate: Number(CFG.DEFAULT_BCV_RATE) || 940.77,
+      version: 3,
+      bcvRate: Number(CFG.DEFAULT_BCV_RATE) || 947.40,
       bcvUpdatedAt: null,
       bcvSource: "BCV Oficial",
       bcvManualLock: false,
@@ -1154,6 +1154,7 @@
     const store = db.stores.find(s => s.slug === storeSlug);
     if (!store) return { ok: false, error: "Sede no encontrada." };
     if (patch.whatsappE164 !== undefined) store.whatsappE164 = sanitizeDigits(patch.whatsappE164);
+    if (patch.activationEmail !== undefined) store.activationEmail = String(patch.activationEmail || "").trim().slice(0, 120);
     if (patch.hours !== undefined) store.hours = String(patch.hours).trim().slice(0, 80);
     if (patch.lat != null && Number.isFinite(Number(patch.lat))) store.lat = Number(patch.lat);
     if (patch.lng != null && Number.isFinite(Number(patch.lng))) store.lng = Number(patch.lng);
@@ -1183,12 +1184,38 @@
     return { ok: true, bcvRate: db.bcvRate, source: db.bcvSource };
   }
 
+  function buildActivationDispatch(req, store) {
+    const st = store || { name: req.storeName, whatsappE164: "", activationEmail: "" };
+    const lines = [
+      `SOLICITUD DE ACTIVACIÓN / DEGUSTACIÓN EN TIENDA`,
+      `• Sucursal: ${st.name}`,
+      `• Fecha propuesta: ${req.activityDate}`,
+      `• Horario: ${req.scheduleText}`,
+      `• Marca comercial: ${req.brandName}`,
+      `• Supervisor: ${req.supervisorName} (${req.supervisorPhone})`,
+      `• Promotor: ${req.promoterName} (${req.promoterPhone})`,
+      req.notes ? `• Requerimientos / Notas: ${req.notes}` : null
+    ].filter(Boolean);
+    const text = lines.join("\n");
+    const digits = sanitizeDigits(st.whatsappE164);
+    const hasValidWa = digits.length >= 10 && !/^5800000/.test(digits);
+    const waUrl = hasValidWa ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : null;
+    const email = String(st.activationEmail || "").trim();
+    const hasValidEmail = isValidEmail(email);
+    const subject = `Solicitud Activación/Degustación · ${req.brandName} · ${req.activityDate}`;
+    const mailtoUrl = hasValidEmail
+      ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
+      : null;
+    return { text, waUrl, hasValidWa, email, mailtoUrl, hasValidEmail, store: st };
+  }
+
   async function submitActivationRequest(form) {
     const db = await initDb();
+    const store = db.stores.find(s => s.slug === form.storeSlug) || null;
     const req = {
       id: randomId("act"),
       storeSlug: String(form.storeSlug || ""),
-      storeName: (db.stores.find(s => s.slug === form.storeSlug) || {}).name || form.storeSlug,
+      storeName: store ? store.name : form.storeSlug,
       activityDate: String(form.activityDate || "").trim(),
       scheduleText: String(form.scheduleText || "").trim(),
       brandName: String(form.brandName || "").trim(),
@@ -1213,7 +1240,18 @@
     db.activations.unshift(req);
     saveDb(db);
     emitChange("activation");
-    return { ok: true, request: req };
+    return { ok: true, request: req, dispatch: buildActivationDispatch(req, store) };
+  }
+
+  async function updateActivationStatus(actId, status) {
+    if (!["pending", "approved", "rejected"].includes(status)) return { ok: false };
+    const db = await initDb();
+    const act = (db.activations || []).find(a => a.id === actId);
+    if (!act) return { ok: false };
+    act.status = status;
+    saveDb(db);
+    emitChange("activation");
+    return { ok: true, request: act };
   }
 
   function isSupabaseConfigured() {
@@ -1263,7 +1301,9 @@
     exportInventoryCsv,
     updateStoreSettings,
     updateBcvRate,
+    buildActivationDispatch,
     submitActivationRequest,
+    updateActivationStatus,
     isSupabaseConfigured,
     subscribe(fn) {
       listeners.add(fn);

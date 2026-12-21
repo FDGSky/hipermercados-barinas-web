@@ -1,10 +1,10 @@
 /**
- * Discovery Home Controller (index.html)
- * - ZERO product grid on Home (all product browsing lives in buscar.html)
- * - Trending search bar, 3 co-branded store cards, Rappi/Dino logo-pin map (HIDES GPS map on Retiro en tienda)
- * - 6 real Promo Flyers -> buscar.html?promo=<key>
- * - 8 Category tiles -> buscar.html?cat=<slug>
- * - Playable @hipermercadoelplacer TikTok Contests section synced from assets/data/live.json
+ * Discovery Home Controller v3 (index.html)
+ * - Full-width Panoramic Barinas HD Map Hero with 3 exact geographic logo dots
+ * - Auto-moving Promotional Banners Carousel (real studio packaging photos)
+ * - 6 Real Promo Flyers -> buscar.html?promo=<key>
+ * - Rotating Contests Banner Carousel -> direct links to official TikTok/IG posts
+ * - TikTok Contests Player displaying ONLY genuine contest videos (7696154399197924629 & 7709199609217699090)
  */
 (function () {
   "use strict";
@@ -14,7 +14,6 @@
   const CFG = window.HIPER_CONFIG || {};
 
   let db = null;
-  let homeMapController = null;
   let tiktokClips = [];
   let activeClipIdx = 0;
 
@@ -22,7 +21,7 @@
     {
       id: "7696154399197924629",
       isContest: true,
-      tag: "Concurso Activo",
+      tag: "Concurso Activo · Carro o Moto 0 KM",
       title: "¡BARINAS! Es muy FÁCIL participar por un CARRO o MOTO 0 KM",
       fullDesc:
         "Al hacer tu mercado desde $50 en nuestras sedes, incluye 4 productos de nuestras marcas patrocinantes oficiales (Plumrose, Magna Alimentos, Masía, Agrolaz, Kaly, Caricias, Harina La Pampa, Frutys, Sardinas Omega, Alive) y deposita tu cupón.",
@@ -34,7 +33,7 @@
     {
       id: "7709199609217699090",
       isContest: true,
-      tag: "Concurso Activo",
+      tag: "Sorteo 30 Dic · Amuebla tu Casa + 2 Motos",
       title: "Sorteo 30 de Diciembre: 2 Motos 0 KM, electrodomésticos y 20 mercados de $100",
       fullDesc:
         "Este 30 de diciembre premiamos tu fidelidad con 2 motos 0 km, 2 Smart TV, 2 cocinas, 2 neveras, 2 freidoras de aire, 2 licuadoras, 2 aires acondicionados y 20 mercados de $100.",
@@ -58,108 +57,132 @@
       .join("");
   }
 
-  function renderHomeZones() {
-    const row = document.getElementById("home-zones-row");
-    if (!row) return;
-    row.innerHTML = (CFG.BARINAS_SECTORS || [])
-      .slice(0, 7)
-      .map(z => `<button type="button" class="zone-chip" data-zone-id="${E.esc(z.id)}" aria-pressed="false">${E.esc(z.name)}</button>`)
+  function renderHeroMapDots() {
+    const mount = document.getElementById("hero-map-dots");
+    if (!mount || !db) return;
+    const loc = E.getLocation();
+    const stores = E.getStoresWithDistance(db, loc);
+    mount.innerHTML = stores
+      .map(s => {
+        const pin = s.heroPin || { leftPct: 50, topPct: 50 };
+        const shortName = s.name.replace("Hipermercado ", "").replace("Inversiones ", "");
+        const dist = s.distanceKm != null ? `${s.distanceKm.toFixed(1)} km` : s.sector;
+        return `
+          <a
+            href="./buscar.html?store=${encodeURIComponent(s.slug)}"
+            class="hero-store-dot"
+            data-hero-store="${E.esc(s.slug)}"
+            style="--pin-x:${pin.leftPct}%;--pin-y:${pin.topPct}%;--dot-color:${E.esc(s.color || "#1B6B24")}"
+            title="Ver stock en ${E.esc(s.name)} (${E.esc(s.sector)})"
+          >
+            <img src="${E.esc(s.logo)}" alt="${E.esc(s.name)}" />
+            <span class="hero-store-dot-meta">
+              <strong>${E.esc(shortName)}</strong>
+              <span>${E.esc(s.sector)} · ${E.esc(dist)}</span>
+            </span>
+          </a>
+        `;
+      })
       .join("");
   }
 
-  function renderStoresAndLocationPanel() {
-    if (!db) return;
-    const loc = E.getLocation();
-    const isPickup = loc.fulfillmentMode === "pickup";
-    const stores = E.getStoresWithDistance(db, loc);
-    const nearest = stores[0];
+  function mountCarousel({ shellId, trackId, dotsId, prevId, nextId, count, intervalMs }) {
+    const shell = document.getElementById(shellId);
+    const track = document.getElementById(trackId);
+    const dotsWrap = document.getElementById(dotsId);
+    const prevBtn = document.getElementById(prevId);
+    const nextBtn = document.getElementById(nextId);
+    if (!shell || !track || !count) return;
 
-    // Mode switch buttons
-    document.querySelectorAll("[data-home-mode]").forEach(btn => {
-      btn.setAttribute("aria-pressed", String(btn.dataset.homeMode === loc.fulfillmentMode));
-    });
+    let idx = 0;
+    let timer = null;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // CRITICAL: Hide GPS map & controls completely when Retiro en tienda is selected!
-    const gpsWrap = document.getElementById("home-gps-wrap");
-    const pickupWrap = document.getElementById("home-pickup-wrap");
-    const heading = document.getElementById("home-map-heading");
-    if (gpsWrap) gpsWrap.hidden = isPickup;
-    if (pickupWrap) pickupWrap.hidden = !isPickup;
-    if (heading) {
-      heading.textContent = isPickup ? "Retiro en Tienda · Elige tu Sede" : "Ubicación y Entrega en Barinas";
-    }
-
-    if (!isPickup) {
-      document.querySelectorAll("#home-zones-row .zone-chip").forEach(chip => {
-        chip.setAttribute("aria-pressed", String(chip.dataset.zoneId === loc.sectorId));
-      });
-      const secEl = document.getElementById("home-sector-readout");
-      const nearEl = document.getElementById("home-nearest-readout");
-      const gmLink = document.getElementById("home-gmaps-link");
-      if (secEl) secEl.textContent = loc.sectorName;
-      if (nearEl && nearest) {
-        nearEl.textContent = `${nearest.name.replace("Hipermercado ", "").replace("Inversiones ", "")} (${nearest.distanceKm?.toFixed(1)} km)`;
-      }
-      if (gmLink) gmLink.href = `https://maps.google.com/?q=${loc.lat},${loc.lng}`;
-
-      if (!homeMapController) {
-        homeMapController = UI.mountBarinasMap("home-map-canvas", { zoom: 13 });
-      } else {
-        homeMapController.sync(loc);
-        homeMapController.invalidate();
-      }
-    } else {
-      const pickupList = document.getElementById("home-pickup-list");
-      if (pickupList) {
-        pickupList.innerHTML = db.stores
-          .map(s => {
-            const active = s.slug === loc.pickupStoreSlug;
-            const gm = `https://maps.google.com/?q=${s.lat},${s.lng}`;
-            return `
-              <button type="button" class="fp-store-pick" data-pickup-slug="${E.esc(s.slug)}" aria-pressed="${String(active)}">
-                <img src="${E.esc(s.logo)}" alt="${E.esc(s.name)}" />
-                <div style="flex:1;min-width:0">
-                  <strong>${E.esc(s.name)} ${active ? "✓" : ""}</strong>
-                  <span>${E.esc(s.address)}</span>
-                  <span style="color:var(--brand);font-weight:700">${E.esc(s.hours)}</span>
-                </div>
-              </button>
-            `;
-          })
-          .join("");
-      }
-    }
-
-    // 3 Equal Co-Branded Store Cards
-    const trio = document.getElementById("stores-trio");
-    if (trio) {
-      trio.innerHTML = stores
-        .map((s, idx) => {
-          const isHighlight = isPickup ? s.slug === loc.pickupStoreSlug : idx === 0;
-          const badgeText = isPickup
-            ? s.slug === loc.pickupStoreSlug
-              ? "Retiro elegido"
-              : s.sector
-            : idx === 0
-            ? `Más cercana · ${s.distanceKm?.toFixed(1)} km`
-            : `${s.distanceKm?.toFixed(1)} km`;
-          return `
-            <article class="store-mini-card ${isHighlight ? "is-nearest" : ""}" data-store="${E.esc(s.slug)}">
-              <div class="store-mini-top">
-                <img src="${E.esc(s.logo)}" alt="${E.esc(s.name)}" />
-                <span class="dist-pill tabular">${E.esc(badgeText)}</span>
-              </div>
-              <div class="store-mini-name">${E.esc(s.name)}</div>
-              <div class="store-mini-meta">${E.esc(s.sector)} · ${E.esc(s.hours)}</div>
-              <div class="store-mini-foot">
-                <a class="store-ig-link" href="${E.safeUrl(s.instagram)}" target="_blank" rel="noopener noreferrer" title="${E.esc(s.instagramHandle)}">Instagram ↗</a>
-                <a class="store-ig-link" style="color:var(--brand-dark)" href="./buscar.html?store=${encodeURIComponent(s.slug)}">Ver stock →</a>
-              </div>
-            </article>
-          `;
-        })
+    if (dotsWrap) {
+      dotsWrap.innerHTML = Array.from({ length: count })
+        .map(
+          (_, i) =>
+            `<button type="button" class="carousel-dot" data-slide-idx="${i}" role="tab" aria-selected="${String(i === 0)}" aria-label="Ir al banner ${i + 1}"></button>`
+        )
         .join("");
     }
+
+    function goTo(nextIdx) {
+      idx = ((nextIdx % count) + count) % count;
+      track.style.transform = `translateX(-${idx * 100}%)`;
+      if (dotsWrap) {
+        dotsWrap.querySelectorAll(".carousel-dot").forEach((d, i) => {
+          d.setAttribute("aria-selected", String(i === idx));
+        });
+      }
+    }
+
+    function start() {
+      if (reducedMotion || count <= 1) return;
+      clearInterval(timer);
+      timer = setInterval(() => goTo(idx + 1), intervalMs);
+    }
+    function stop() {
+      clearInterval(timer);
+    }
+
+    prevBtn?.addEventListener("click", () => {
+      goTo(idx - 1);
+      start();
+    });
+    nextBtn?.addEventListener("click", () => {
+      goTo(idx + 1);
+      start();
+    });
+    dotsWrap?.addEventListener("click", e => {
+      const dot = e.target.closest("[data-slide-idx]");
+      if (!dot) return;
+      goTo(Number(dot.dataset.slideIdx) || 0);
+      start();
+    });
+
+    shell.addEventListener("mouseenter", stop);
+    shell.addEventListener("mouseleave", start);
+    shell.addEventListener("focusin", stop);
+    shell.addEventListener("focusout", start);
+
+    goTo(0);
+    start();
+  }
+
+  function renderPromoCarousel() {
+    const track = document.getElementById("promo-carousel-track");
+    const banners = CFG.PROMO_BANNERS || [];
+    if (!track || !banners.length) return;
+
+    track.innerHTML = banners
+      .map(
+        b => `
+        <a href="${E.esc(b.href)}" class="promo-slide" style="--slide-bg:${E.esc(b.theme)}">
+          <div>
+            <span class="promo-slide-eyebrow">${E.esc(b.eyebrow)}</span>
+            <h2>${E.esc(b.title)}</h2>
+            <p>${E.esc(b.desc)}</p>
+            <span class="promo-slide-cta">${E.esc(b.cta)}</span>
+          </div>
+          <div class="promo-slide-visuals" aria-hidden="true">
+            ${(b.images || [])
+              .map(src => `<img src="${E.esc(src)}" alt="" width="240" height="180" decoding="async" />`)
+              .join("")}
+          </div>
+        </a>`
+      )
+      .join("");
+
+    mountCarousel({
+      shellId: "promo-carousel",
+      trackId: "promo-carousel-track",
+      dotsId: "promo-carousel-dots",
+      prevId: "promo-prev",
+      nextId: "promo-next",
+      count: banners.length,
+      intervalMs: 5500
+    });
   }
 
   function renderFlyers() {
@@ -188,22 +211,45 @@
       .join("");
   }
 
-  function renderCategories() {
-    const grid = document.getElementById("home-cats-grid");
-    if (!grid) return;
-    grid.innerHTML = (CFG.HOME_CATEGORIES || [])
+  function renderContestCarousel() {
+    const track = document.getElementById("contest-carousel-track");
+    const contests = CFG.CONTEST_BANNERS || [];
+    if (!track || !contests.length) return;
+
+    track.innerHTML = contests
       .map(c => {
+        const extAttrs = c.external ? 'target="_blank" rel="noopener noreferrer"' : "";
+        const secondaryBtn = c.secondaryHref
+          ? `<a href="${E.esc(c.secondaryHref)}" class="btn btn-outline btn-sm">${E.esc(c.secondaryLabel)}</a>`
+          : "";
         return `
-          <a href="./buscar.html?cat=${encodeURIComponent(c.slug)}" class="cat-home-card" style="--cat-accent:${E.esc(c.accent)}">
-            <img src="${E.esc(c.image)}" alt="${E.esc(c.name)}" loading="lazy" />
-            <div class="cat-home-body">
-              <strong>${E.esc(c.name)}</strong>
-              <span>${E.esc(c.sub)}</span>
+          <article class="contest-slide" style="--contest-accent:${E.esc(c.accent || "#EA580C")}">
+            <div class="contest-slide-media">
+              <img src="${E.esc(c.image)}" alt="${E.esc(c.title)}" decoding="async" />
             </div>
-          </a>
+            <div class="contest-slide-body">
+              <span class="contest-slide-badge">${E.esc(c.badge)}</span>
+              <h3>${E.esc(c.title)}</h3>
+              <p>${E.esc(c.desc)}</p>
+              <div class="contest-slide-actions">
+                <a href="${E.safeUrl(c.href)}" ${extAttrs} class="btn btn-orange btn-sm">${E.esc(c.ctaLabel)}</a>
+                ${secondaryBtn}
+              </div>
+            </div>
+          </article>
         `;
       })
       .join("");
+
+    mountCarousel({
+      shellId: "contest-carousel",
+      trackId: "contest-carousel-track",
+      dotsId: "contest-carousel-dots",
+      prevId: "contest-prev",
+      nextId: "contest-next",
+      count: contests.length,
+      intervalMs: 6500
+    });
   }
 
   function renderTikTokStage(autoplayEmbed) {
@@ -243,7 +289,6 @@
     const list = document.getElementById("tt-playlist");
     if (!list) return;
     list.innerHTML = tiktokClips
-      .slice(0, 4)
       .map((c, idx) => {
         const selected = idx === activeClipIdx;
         return `
@@ -252,7 +297,7 @@
             <div style="min-width:0">
               <span class="tt-clip-tag">${E.esc(c.tag)} · ${E.esc(c.plays)}</span>
               <strong>${E.esc(c.title)}</strong>
-              <p>Toca para ver el video y las reglas de participación</p>
+              <p>Toca para ver el video oficial y los pasos del sorteo</p>
             </div>
             <span style="font-weight:800;color:var(--accent-orange);font-size:18px" aria-hidden="true">▶</span>
           </button>
@@ -263,25 +308,16 @@
 
   async function initTikTokContests() {
     const live = await E.fetchLiveFeed();
-    tiktokClips = live?.tiktok?.clips?.length ? live.tiktok.clips : FALLBACK_CLIPS;
+    const rawClips = live?.tiktok?.clips || [];
+    // Strictly keep ONLY genuine contest videos (carro/moto/sorteo)
+    const contestOnly = rawClips.filter(c => c.isContest === true);
+    tiktokClips = contestOnly.length ? contestOnly : FALLBACK_CLIPS;
     activeClipIdx = 0;
     renderTikTokStage(false);
     renderTikTokPlaylist();
   }
 
   function bindHomeEvents() {
-    document.querySelectorAll("[data-home-mode]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.homeMode;
-        E.setLocation({ fulfillmentMode: mode });
-        UI.showToast(mode === "pickup" ? "Retiro en tienda activado — mapa GPS oculto." : "Modo Delivery activado.");
-      });
-    });
-
-    document.getElementById("home-gps-btn")?.addEventListener("click", () => {
-      UI.requestBrowserGps(document.getElementById("home-gps-feedback"));
-    });
-
     document.getElementById("tt-playlist")?.addEventListener("click", e => {
       const btn = e.target.closest("[data-tt-idx]");
       if (!btn) return;
@@ -300,16 +336,16 @@
   async function boot() {
     db = await UI.bootShared({ page: "home" });
     renderTrendingStrip();
-    renderHomeZones();
-    renderStoresAndLocationPanel();
+    renderHeroMapDots();
+    renderPromoCarousel();
     renderFlyers();
-    renderCategories();
+    renderContestCarousel();
     bindHomeEvents();
     await initTikTokContests();
 
     E.subscribe(async () => {
       db = await E.initDb();
-      renderStoresAndLocationPanel();
+      renderHeroMapDots();
     });
   }
 

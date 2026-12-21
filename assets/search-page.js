@@ -339,17 +339,23 @@
              </div>`
           : `<button type="button" class="btn btn-primary btn-sm btn-full" data-add-prod="${E.esc(p.id)}">+ Agregar</button>`;
 
+        const brandLogo = (CFG.BRAND_LOGOS || {})[p.brand] || "";
+        const isStudioPack = String(p.image || "").includes("/real/");
+
         return `
           <article class="prod-card ${isOut ? "is-out" : ""}" data-prod-id="${E.esc(p.id)}">
             <div class="prod-media">
-              <img src="${E.esc(p.image)}" alt="${E.esc(p.brand)} ${E.esc(p.name)}" loading="lazy" />
+              <img src="${E.esc(p.image)}" class="${isStudioPack ? "" : "is-cover"}" alt="${E.esc(p.brand)} ${E.esc(p.name)}" loading="lazy" />
               <div class="prod-badges">
                 ${hasPromo ? `<span class="badge badge-promo">-${pct}%</span>` : `<span></span>`}
                 ${stockBadge}
               </div>
             </div>
             <div class="prod-body">
-              <div class="prod-brand">${E.esc(p.brand)} · ${E.esc(p.presentation)}</div>
+              <div class="prod-brand-row">
+                ${brandLogo ? `<img src="${E.esc(brandLogo)}" class="brand-mini-logo" alt="${E.esc(p.brand)}" loading="lazy" />` : ""}
+                <div class="prod-brand">${E.esc(p.brand)} · ${E.esc(p.presentation)}</div>
+              </div>
               <h2 class="prod-name">${E.esc(p.name)}</h2>
               <div class="prod-stores-dots" aria-label="Disponibilidad por sede">${storeDots}</div>
               <div class="prod-pricing">

@@ -53,7 +53,11 @@ def fetch_bcv():
 
 
 def fetch_tiktok_profile(handle: str):
-    html = fetch_bytes(f"https://www.tiktok.com/embed/@{handle}").decode("utf-8", "ignore")
+    try:
+        html = fetch_bytes(f"https://www.tiktok.com/embed/@{handle}").decode("utf-8", "ignore")
+    except Exception as e:
+        print(f"Aviso TikTok @{handle}:", e)
+        return {"followers": None, "likes": None, "videos": []}
     m = re.search(r'id="__FRONTITY_CONNECT_STATE__"[^>]*>(.*?)</script>', html, re.S)
     if not m:
         return {"followers": None, "likes": None, "videos": []}
@@ -100,7 +104,6 @@ def save_cover(url: str, dest: str, size=(450, 720)):
         return False
     try:
         im = Image.open(io.BytesIO(fetch_bytes(url))).convert("RGB")
-        # Center-crop to target aspect ratio cleanly
         tw, th = size
         src_ratio = im.width / im.height
         tgt_ratio = tw / th
@@ -121,23 +124,36 @@ def save_cover(url: str, dest: str, size=(450, 720)):
 
 
 def main():
+    out_path = os.path.join(DATA_DIR, "live.json")
+    prev_data = {}
+    if os.path.exists(out_path):
+        try:
+            with open(out_path, "r", encoding="utf-8") as f:
+                prev_data = json.load(f)
+        except Exception:
+            prev_data = {}
+
     bcv = fetch_bcv()
     print("BCV synced:", bcv)
 
     el_placer = fetch_tiktok_profile("hipermercadoelplacer")
-    fresh = fetch_tiktok_profile("hipermercadofreshmarket")
 
-    # Prioritize contest videos first (Carro/Moto 0KM 7696154399197924629 + 30 Dic 7709199609217699090)
+    # STRICT FILTER: Include ONLY genuine contest/raffle videos (no regular promos/memes!)
     priority_ids = ["7696154399197924629", "7709199609217699090"]
+    contest_keywords = ("carro", "moto 0", "0km", "0 km", "sorteo", "rifa", "concurso", "participar por", "premiamos tu fidelidad")
     ep_by_id = {str(v["id"]): v for v in el_placer["videos"]}
     chosen = []
     for pid in priority_ids:
         if pid in ep_by_id:
             chosen.append(ep_by_id[pid])
     for v in el_placer["videos"]:
-        if str(v["id"]) not in {str(x["id"]) for x in chosen}:
+        vid = str(v["id"])
+        if vid in {str(x["id"]) for x in chosen}:
+            continue
+        desc_low = (v.get("desc") or "").lower()
+        if any(kw in desc_low for kw in contest_keywords):
             chosen.append(v)
-        if len(chosen) >= 5:
+        if len(chosen) >= 4:
             break
 
     clips = []
@@ -149,54 +165,37 @@ def main():
         save_cover(cover_url, abs_thumb, (420, 680))
         raw_desc = re.sub(r"#\S+", "", v.get("desc", "") or "")
         raw_desc = re.sub(r"\s+", " ", raw_desc).strip()
-        is_contest = vid in priority_ids or "sorteo" in raw_desc.lower() or "carro" in raw_desc.lower()
         title = raw_desc[:92].rsplit(" ", 1)[0].rstrip(".,;:!?") + ("…" if len(raw_desc) > 92 else "")
         clips.append({
             "id": vid,
-            "isContest": is_contest,
-            "tag": "Concurso Activo" if is_contest else "Hipermercado El Placer",
-            "title": title or "Video oficial @hipermercadoelplacer",
-            "fullDesc": raw_desc[:360],
+            "isContest": True,
+            "tag": "Concurso Activo",
+            "title": title or "Concurso oficial @hipermercadoelplacer",
+            "fullDesc": raw_desc[:380],
             "plays": fmt_count(v.get("playCount")),
             "thumb": rel_thumb,
             "url": f"https://www.tiktok.com/@hipermercadoelplacer/video/{vid}",
             "embedUrl": f"https://www.tiktok.com/player/v1/{vid}?autoplay=1&rel=0",
         })
 
-    # Also save real store aisle covers from their official TikToks for category cards
-    social_map = [
-        ("frutas.webp", ep_by_id.get("7696128312585817364")),
-        ("ofertas.webp", ep_by_id.get("7697368929831882005")),
-        ("lacteos.webp", ep_by_id.get("7698738194967235860")),
-    ]
-    fm_by_id = {str(v["id"]): v for v in fresh["videos"]}
-    social_map.extend([
-        ("mascotas.webp", fm_by_id.get("7698390587241696532")),
-        ("cashea.webp", fm_by_id.get("7700273720706813202")),
-    ])
-    saved_social = []
-    for fname, item in social_map:
-        if item:
-            ok = save_cover(item.get("originCoverUrl") or item.get("coverUrl"), os.path.join(SOCIAL_DIR, fname), (600, 450))
-            if ok:
-                saved_social.append(fname)
+    if not clips:
+        prev_clips = prev_data.get("tiktok", {}).get("clips", [])
+        clips = [c for c in prev_clips if c.get("isContest")]
 
     payload = {
         "bcv": bcv,
         "tiktok": {
             "handle": "@hipermercadoelplacer",
             "url": "https://www.tiktok.com/@hipermercadoelplacer",
-            "followers": fmt_count(el_placer.get("followers")) or "5.0K",
-            "likes": fmt_count(el_placer.get("likes")) or "9.9K",
+            "followers": fmt_count(el_placer.get("followers")) or prev_data.get("tiktok", {}).get("followers") or "5.0K",
+            "likes": fmt_count(el_placer.get("likes")) or prev_data.get("tiktok", {}).get("likes") or "9.9K",
             "clips": clips,
         },
-        "socialPhotos": saved_social,
         "syncedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    out_path = os.path.join(DATA_DIR, "live.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print(f"Synced live.json | BCV={bcv['rate']} | clips={len(clips)} | social={saved_social}")
+    print(f"Synced live.json | BCV={bcv['rate']} | contest_clips={len(clips)}")
 
 
 if __name__ == "__main__":

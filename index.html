@@ -4,31 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>El Placer · Fresh Market · Mega Market — Pedidos y Ofertas en Barinas</title>
-  <meta name="description" content="Los 3 hipermercados aliados de Barinas en una sola web: Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market. Ofertas en flyers, buscador inteligente, tasa BCV oficial en vivo, mapa GPS y concursos." />
+  <meta name="description" content="Los 3 hipermercados aliados de Barinas en una sola web: Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market. Mapa de sedes, ofertas en flyers, buscador predictivo, tasa BCV oficial en vivo y concursos." />
   <link rel="canonical" href="https://fdgsky.github.io/hipermercados-barinas-web/" />
   <link rel="icon" href="./assets/logos/fresh-market.webp" type="image/webp" />
   <meta name="theme-color" content="#134E1A" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_VE" />
   <meta property="og:title" content="El Placer · Fresh Market · Mega Market — Barinas" />
-  <meta property="og:description" content="Flyers con 20% OFF, buscador predictivo con inventario en vivo, enrutamiento a tu sede más cercana y concursos activos en Barinas." />
+  <meta property="og:description" content="Tres hipermercados, toda Barinas conectada. Flyers 20% OFF, buscador predictivo con inventario real por sede y concursos activos." />
   <meta property="og:url" content="https://fdgsky.github.io/hipermercados-barinas-web/" />
   <meta property="og:image" content="https://fdgsky.github.io/hipermercados-barinas-web/og-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <link rel="stylesheet" href="./assets/app.css?v=20261220b" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261221a" />
 </head>
 <body>
-  <a href="#flyers" class="skip-link">Saltar a las ofertas en flyers</a>
+  <a href="#banners" class="skip-link">Saltar a las promociones destacadas</a>
 
   <div id="offline-banner" class="offline-banner" role="status" hidden>
     Sin conexión a internet — mostrando la información e inventario guardado localmente.
   </div>
 
-  <!-- SHARED VIBRANT HEADER (ZERO TOP STRIP ABOVE HEADER) -->
+  <!-- SHARED VIBRANT HEADER + FARMATODO-STYLE MEGA-MENU (ZERO ADMIN LINKS) -->
   <div id="site-header-mount"></div>
 
   <!-- WALMART-STYLE TRENDING SEARCHES BAR -->
@@ -40,66 +40,46 @@
   </section>
 
   <main>
-    <!-- HERO: CO-BRANDING PURO + RAPPI/DINO GPS MAP WITH 3 REAL STORE LOGO PINS -->
-    <section id="ubicacion" class="hero-sec">
-      <div class="wrap hero-grid">
-        <div class="hero-panel">
-          <div>
-            <div class="hero-accent-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-            <h1 class="hero-title">Tus 3 hipermercados en Barinas, en un solo lugar</h1>
-            <p class="hero-sub">
-              Explora los flyers de la semana, busca cualquier producto con inventario real por sede y recibe tu pedido desde el hipermercado más cercano con Pago Móvil a tasa BCV oficial o Cashea.
-            </p>
-            <div class="hero-cta-row">
-              <a href="./buscar.html" class="btn btn-orange">Buscar productos →</a>
-              <a href="#flyers" class="btn btn-outline">Ver flyers 20% OFF</a>
-            </div>
-          </div>
-
-          <div id="stores-trio" class="stores-trio" aria-label="Las 3 sedes aliadas en Barinas"></div>
+    <!-- 1. FULL-WIDTH PANORAMIC HD BARINAS MAP HERO (EXACT 3 STORE LOGO DOTS + UNOBSTRUCTED CENTER PHRASE) -->
+    <section id="mapa-barinas" class="map-hero" aria-label="Mapa de las 3 sedes aliadas en Barinas">
+      <div class="map-hero-viewport">
+        <div class="map-hero-stage">
+          <img
+            class="map-hero-bg"
+            src="./assets/hero/barinas-map-hero.webp"
+            width="1920"
+            height="720"
+            fetchpriority="high"
+            alt="Mapa panorámico de Barinas señalando Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market"
+          />
+          <div class="map-hero-vignette" aria-hidden="true"></div>
+          <div id="hero-map-dots"></div>
         </div>
+      </div>
 
-        <div class="map-panel" aria-label="Selector de entrega y mapa de Barinas">
-          <div class="map-panel-head">
-            <strong id="home-map-heading">Ubicación y Entrega en Barinas</strong>
-            <div class="mode-switch" role="group" aria-label="Modalidad de entrega">
-              <button type="button" data-home-mode="delivery" aria-pressed="true">Delivery</button>
-              <button type="button" data-home-mode="pickup" aria-pressed="false">Retiro en tienda</button>
-            </div>
-          </div>
-
-          <!-- VISIBLE IN DELIVERY MODE · COMPLETELY HIDDEN IN PICKUP MODE -->
-          <div id="home-gps-wrap" style="display:flex;flex-direction:column;gap:10px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-              <button type="button" id="home-gps-btn" class="btn btn-navy btn-sm">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-                Usar mi GPS
-              </button>
-              <span id="home-gps-feedback" style="font-size:12px;color:var(--muted);font-weight:600">Toca un sector o arrastra el pin naranja</span>
-            </div>
-
-            <div id="home-zones-row" class="map-zones-row" aria-label="Zonas frecuentes de Barinas"></div>
-
-            <div id="home-map-canvas" class="map-canvas" role="application" aria-label="Mapa de Barinas con los logos de El Placer, Fresh Market y Mega Market"></div>
-
-            <p class="map-status-note">
-              <span>Sector: <strong id="home-sector-readout">Alto Barinas Norte</strong> · Más cercana: <strong id="home-nearest-readout">El Placer</strong></span>
-              <a id="home-gmaps-link" href="https://maps.google.com/?q=8.6185,-70.2528" target="_blank" rel="noopener noreferrer">Abrir pin en Google Maps ↗</a>
-            </p>
-          </div>
-
-          <!-- VISIBLE ONLY WHEN RETIRO EN TIENDA IS SELECTED (GPS MAP HIDDEN) -->
-          <div id="home-pickup-wrap" style="display:flex;flex-direction:column;gap:12px" hidden>
-            <p class="pickup-banner-note">
-              Retiro en tienda seleccionado — ocultamos el mapa GPS. Elige en cuál de nuestras 3 sedes de Barinas vas a retirar tu pedido:
-            </p>
-            <div id="home-pickup-list" class="pickup-cards-list"></div>
-          </div>
+      <div class="map-hero-center">
+        <h1>Tus 3 hipermercados en Barinas</h1>
+        <p>El Placer · Fresh Market · Mega Market · Inventario en vivo y tasa BCV oficial.</p>
+        <div class="map-hero-actions">
+          <a href="./buscar.html" class="btn btn-orange">Buscar productos →</a>
+          <a href="#flyers" class="btn btn-hero-ghost">Ver flyers 20% OFF</a>
         </div>
       </div>
     </section>
 
-    <!-- REAL PROMO FLYERS ONLY (CLICKING ANY FLYER OPENS BUSCAR.HTML WITH ONLY THOSE PRODUCTS) -->
+    <!-- 2. AUTO-MOVING PROMOTIONAL BANNERS CAROUSEL (REAL PACKAGING PHOTOS) -->
+    <section id="banners" class="promo-carousel-sec" aria-label="Banners promocionales destacados">
+      <div class="wrap">
+        <div class="carousel-shell" id="promo-carousel" role="region" aria-roledescription="carrusel" aria-label="Promociones de la semana">
+          <div id="promo-carousel-track" class="carousel-track"></div>
+          <button type="button" id="promo-prev" class="carousel-nav-btn prev" aria-label="Banner anterior">‹</button>
+          <button type="button" id="promo-next" class="carousel-nav-btn next" aria-label="Siguiente banner">›</button>
+        </div>
+        <div id="promo-carousel-dots" class="carousel-dots" role="tablist" aria-label="Seleccionar banner promocional"></div>
+      </div>
+    </section>
+
+    <!-- 3. REAL PROMO FLYERS (CLICKING ANY FLYER OPENS BUSCAR.HTML WITH ONLY THOSE PRODUCTS) -->
     <section id="flyers" class="sec sec-warm">
       <div class="wrap">
         <div class="sec-head">
@@ -113,32 +93,28 @@
       </div>
     </section>
 
-    <!-- VISUAL CATEGORIES (REDIRECT TO DEDICATED SEARCH PAGE) -->
-    <section id="categorias" class="sec">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <h2 class="sec-title">Explora por Categorías</h2>
-            <p class="sec-sub">Selecciona un pasillo para filtrar productos, comparar stock por sede y agregar al carrito.</p>
-          </div>
-          <a href="./buscar.html" class="btn btn-outline btn-sm">Abrir buscador completo →</a>
-        </div>
-        <div id="home-cats-grid" class="cats-home-grid"></div>
-      </div>
-    </section>
-
-    <!-- TIKTOK CONTESTS SECTION (@hipermercadoelplacer) -->
+    <!-- 4. CONTESTS: ROTATING CONTEST BANNERS + OFFICIAL TIKTOK CONTEST VIDEOS ONLY -->
     <section id="concursos" class="sec sec-cool">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <span class="contest-kicker">TikTok Oficial · @hipermercadoelplacer</span>
-            <h2 class="sec-title" style="margin-top:6px">Concursos Activos y Cómo Participar</h2>
-            <p class="sec-sub">Mira directo desde nuestro TikTok oficial los pasos exactos para participar por vehículos 0 KM, motos, electrodomésticos y mercados.</p>
+            <h2 class="sec-title">Concursos Activos en Barinas</h2>
+            <p class="sec-sub">Rota los banners para ir directo a la publicación o video oficial de cada sorteo vigente.</p>
           </div>
-          <a href="https://www.tiktok.com/@hipermercadoelplacer" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">Seguir en TikTok ↗</a>
+          <a href="https://www.tiktok.com/@hipermercadoelplacer" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">TikTok @hipermercadoelplacer ↗</a>
         </div>
 
+        <!-- Rotating Contests Banner Carousel -->
+        <div class="contest-carousel-wrap">
+          <div class="carousel-shell" id="contest-carousel" role="region" aria-roledescription="carrusel" aria-label="Concursos activos">
+            <div id="contest-carousel-track" class="carousel-track"></div>
+            <button type="button" id="contest-prev" class="carousel-nav-btn prev" aria-label="Concurso anterior">‹</button>
+            <button type="button" id="contest-next" class="carousel-nav-btn next" aria-label="Siguiente concurso">›</button>
+          </div>
+          <div id="contest-carousel-dots" class="carousel-dots" role="tablist" aria-label="Seleccionar concurso activo"></div>
+        </div>
+
+        <!-- Genuine Contest Videos Only (@hipermercadoelplacer) -->
         <div class="tiktok-contest-grid">
           <div class="tt-phone-box">
             <div id="tt-screen" class="tt-screen"></div>
@@ -146,41 +122,36 @@
 
           <div>
             <div id="tt-rules-card" class="tt-rules-card">
-              <strong>Cómo participar en el concurso activo</strong>
-              <p id="tt-rules-text">Cargando instrucciones desde @hipermercadoelplacer...</p>
+              <strong>Cómo participar en el sorteo seleccionado</strong>
+              <p id="tt-rules-text">Cargando bases oficiales desde @hipermercadoelplacer...</p>
             </div>
-            <div id="tt-playlist" class="tt-playlist" role="tablist" aria-label="Videos recientes de concursos en TikTok"></div>
-
-            <div class="primor-mini-banner">
-              <img src="./assets/promos/sorteo-primor.webp" width="110" height="110" alt="Gran Rifa con Pastas Primor" loading="lazy" />
-              <div>
-                <span class="tt-clip-tag">Alianza Primor</span>
-                <strong style="display:block;font-size:15.5px;margin-bottom:4px">Gran Rifa con Pastas Primor</strong>
-                <p style="margin:0;font-size:13px;color:var(--muted)">Por cada 2 paquetes de Pasta Primor participas por una moto 0 KM en nuestras 3 sedes de Barinas.</p>
-              </div>
-              <a href="./buscar.html?q=Primor" class="btn btn-orange btn-sm">Buscar Primor →</a>
-            </div>
+            <div id="tt-playlist" class="tt-playlist" role="tablist" aria-label="Videos oficiales de concursos activos en TikTok"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- PROMOTERS / ACTIVATIONS BANNER -->
+    <!-- 5. ANTI-AI EDITORIAL ACTIVATIONS & TASTINGS BAND -->
     <section id="promotores" class="sec">
       <div class="wrap">
-        <div class="promoters-card">
-          <div class="promoters-copy">
-            <span class="contest-kicker" style="background:rgba(255,255,255,0.16);color:#F5B700;align-self:flex-start">Marcas y Promotores</span>
-            <h2>¿Quieres realizar una activación o degustación en tienda?</h2>
+        <div class="activations-band">
+          <div class="activations-copy">
+            <p class="activations-kicker">Coordinación comercial en piso de venta</p>
+            <h2>Activaciones y degustaciones para marcas en Barinas</h2>
             <p>
-              Si eres marca comercial, distribuidora o equipo de mercadeo en Barinas, registra tu fecha, horario y sede en línea para recibir aprobación de nuestras gerencias.
+              Registra tu fecha, horario y equipo de promoción para El Placer, Fresh Market o Mega Market. Cada solicitud genera el envío directo a la gerencia de la sede elegida por WhatsApp y correo electrónico.
             </p>
-            <div>
-              <a href="./activaciones.html" class="btn btn-orange">Solicitar activación en tienda →</a>
+            <div class="activations-meta-list">
+              <span>Envío por WhatsApp a Gerencia</span>
+              <span>Respaldo por Correo</span>
+              <span>3 Sedes en Barinas</span>
+            </div>
+            <div class="activations-cta-row">
+              <a href="./activaciones.html" class="btn-editorial">Registrar activación en tienda →</a>
             </div>
           </div>
-          <div class="promoters-img">
-            <img src="./assets/promos/degustacion-banner.webp" width="600" height="360" alt="Activaciones y degustaciones en Hipermercado El Placer, Fresh Market y Mega Market" loading="lazy" />
+          <div class="activations-img">
+            <img src="./assets/promos/degustacion-banner.webp" width="600" height="360" alt="Activaciones comerciales y degustaciones en los hipermercados aliados de Barinas" loading="lazy" />
           </div>
         </div>
       </div>
@@ -225,9 +196,9 @@
   </script>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="./assets/config.js?v=20261220b"></script>
-  <script src="./assets/store-engine.js?v=20261220b"></script>
-  <script src="./assets/shared-ui.js?v=20261220b"></script>
-  <script src="./assets/home.js?v=20261220b"></script>
+  <script src="./assets/config.js?v=20261221a"></script>
+  <script src="./assets/store-engine.js?v=20261221a"></script>
+  <script src="./assets/shared-ui.js?v=20261221a"></script>
+  <script src="./assets/home.js?v=20261221a"></script>
 </body>
 </html>

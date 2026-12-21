@@ -1,14 +1,41 @@
 {
   "categories": [
-    { "slug": "ofertas", "name": "Ofertas 20%" },
-    { "slug": "viveres", "name": "Víveres y Bebidas" },
-    { "slug": "carniceria", "name": "Carnicería y Charcutería" },
-    { "slug": "lacteos", "name": "Lácteos y Fríos" },
-    { "slug": "frutas", "name": "Frutas y Verduras" },
-    { "slug": "mascotas", "name": "Mascotas" },
-    { "slug": "bucal", "name": "Cuidado Bucal" },
-    { "slug": "femenino", "name": "Cuidado Femenino" },
-    { "slug": "cabello", "name": "Cuidado del Cabello" }
+    {
+      "slug": "ofertas",
+      "name": "Ofertas 20%"
+    },
+    {
+      "slug": "viveres",
+      "name": "Víveres y Bebidas"
+    },
+    {
+      "slug": "carniceria",
+      "name": "Carnicería y Charcutería"
+    },
+    {
+      "slug": "lacteos",
+      "name": "Lácteos y Fríos"
+    },
+    {
+      "slug": "frutas",
+      "name": "Frutas y Verduras"
+    },
+    {
+      "slug": "mascotas",
+      "name": "Mascotas"
+    },
+    {
+      "slug": "bucal",
+      "name": "Cuidado Bucal"
+    },
+    {
+      "slug": "femenino",
+      "name": "Cuidado Femenino"
+    },
+    {
+      "slug": "cabello",
+      "name": "Cuidado del Cabello"
+    }
   ],
   "products": [
     {
@@ -20,12 +47,24 @@
       "presentation": "1 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/viveres_pasta.webp",
+      "image": "./assets/products/real/primor_corta.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 2.24, "promoPrice": 1.79, "stock": 18 },
-        "fresh-market": { "price": 2.24, "promoPrice": 1.79, "stock": 14 },
-        "megamarket": { "price": 2.24, "promoPrice": 1.79, "stock": 22 }
+        "el-placer": {
+          "price": 2.24,
+          "promoPrice": 1.79,
+          "stock": 18
+        },
+        "fresh-market": {
+          "price": 2.24,
+          "promoPrice": 1.79,
+          "stock": 14
+        },
+        "megamarket": {
+          "price": 2.24,
+          "promoPrice": 1.79,
+          "stock": 22
+        }
       }
     },
     {
@@ -37,12 +76,24 @@
       "presentation": "1 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/viveres_pasta.webp",
+      "image": "./assets/products/real/primor_corta.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 2.11, "promoPrice": 1.69, "stock": 12 },
-        "fresh-market": { "price": 2.11, "promoPrice": 1.69, "stock": 9 },
-        "megamarket": { "price": 2.11, "promoPrice": 1.69, "stock": 15 }
+        "el-placer": {
+          "price": 2.11,
+          "promoPrice": 1.69,
+          "stock": 12
+        },
+        "fresh-market": {
+          "price": 2.11,
+          "promoPrice": 1.69,
+          "stock": 9
+        },
+        "megamarket": {
+          "price": 2.11,
+          "promoPrice": 1.69,
+          "stock": 15
+        }
       }
     },
     {
@@ -54,12 +105,24 @@
       "presentation": "1 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/viveres_pasta.webp",
+      "image": "./assets/products/real/primor_vermicelli.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 2.01, "promoPrice": 1.61, "stock": 24 },
-        "fresh-market": { "price": 2.01, "promoPrice": 1.61, "stock": 16 },
-        "megamarket": { "price": 2.01, "promoPrice": 1.61, "stock": 20 }
+        "el-placer": {
+          "price": 2.01,
+          "promoPrice": 1.61,
+          "stock": 24
+        },
+        "fresh-market": {
+          "price": 2.01,
+          "promoPrice": 1.61,
+          "stock": 16
+        },
+        "megamarket": {
+          "price": 2.01,
+          "promoPrice": 1.61,
+          "stock": 20
+        }
       }
     },
     {
@@ -71,12 +134,24 @@
       "presentation": "1 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/viveres_pasta.webp",
+      "image": "./assets/products/real/harina_pan.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 1.25, "promoPrice": null, "stock": 3 },
-        "fresh-market": { "price": 1.25, "promoPrice": null, "stock": 28 },
-        "megamarket": { "price": 1.22, "promoPrice": null, "stock": 40 }
+        "el-placer": {
+          "price": 1.25,
+          "promoPrice": null,
+          "stock": 3
+        },
+        "fresh-market": {
+          "price": 1.25,
+          "promoPrice": null,
+          "stock": 28
+        },
+        "megamarket": {
+          "price": 1.22,
+          "promoPrice": null,
+          "stock": 40
+        }
       }
     },
     {
@@ -88,12 +163,24 @@
       "presentation": "355 ml",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/bebidas_lacteos.webp",
+      "image": "./assets/products/real/mayonesa_mavesa.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 4.00, "promoPrice": 3.20, "stock": 10 },
-        "fresh-market": { "price": 4.00, "promoPrice": 3.20, "stock": 8 },
-        "megamarket": { "price": 4.00, "promoPrice": 3.20, "stock": 14 }
+        "el-placer": {
+          "price": 4.0,
+          "promoPrice": 3.2,
+          "stock": 10
+        },
+        "fresh-market": {
+          "price": 4.0,
+          "promoPrice": 3.2,
+          "stock": 8
+        },
+        "megamarket": {
+          "price": 4.0,
+          "promoPrice": 3.2,
+          "stock": 14
+        }
       }
     },
     {
@@ -105,12 +192,24 @@
       "presentation": "200 g",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/bebidas_lacteos.webp",
+      "image": "./assets/products/real/rikesa_original.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 4.92, "promoPrice": 3.94, "stock": 2 },
-        "fresh-market": { "price": 4.92, "promoPrice": 3.94, "stock": 7 },
-        "megamarket": { "price": 4.92, "promoPrice": 3.94, "stock": 11 }
+        "el-placer": {
+          "price": 4.92,
+          "promoPrice": 3.94,
+          "stock": 2
+        },
+        "fresh-market": {
+          "price": 4.92,
+          "promoPrice": 3.94,
+          "stock": 7
+        },
+        "megamarket": {
+          "price": 4.92,
+          "promoPrice": 3.94,
+          "stock": 11
+        }
       }
     },
     {
@@ -122,12 +221,24 @@
       "presentation": "2 Galones",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/helados_postres.webp",
+      "image": "./assets/products/real/efe_napolitano.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 20.58, "promoPrice": 16.46, "stock": 0 },
-        "fresh-market": { "price": 20.58, "promoPrice": 16.46, "stock": 4 },
-        "megamarket": { "price": 20.58, "promoPrice": 16.46, "stock": 6 }
+        "el-placer": {
+          "price": 20.58,
+          "promoPrice": 16.46,
+          "stock": 0
+        },
+        "fresh-market": {
+          "price": 20.58,
+          "promoPrice": 16.46,
+          "stock": 4
+        },
+        "megamarket": {
+          "price": 20.58,
+          "promoPrice": 16.46,
+          "stock": 6
+        }
       }
     },
     {
@@ -139,12 +250,24 @@
       "presentation": "355 ml",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/bebidas_refrescos.webp",
+      "image": "./assets/products/real/rockstar_lata.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 1.22, "promoPrice": 0.98, "stock": 30 },
-        "fresh-market": { "price": 1.22, "promoPrice": 0.98, "stock": 24 },
-        "megamarket": { "price": 1.22, "promoPrice": 0.98, "stock": 36 }
+        "el-placer": {
+          "price": 1.22,
+          "promoPrice": 0.98,
+          "stock": 30
+        },
+        "fresh-market": {
+          "price": 1.22,
+          "promoPrice": 0.98,
+          "stock": 24
+        },
+        "megamarket": {
+          "price": 1.22,
+          "promoPrice": 0.98,
+          "stock": 36
+        }
       }
     },
     {
@@ -156,12 +279,24 @@
       "presentation": "1 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cafe_desayuno.webp",
+      "image": "./assets/products/real/arroz_mary.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 1.48, "promoPrice": null, "stock": 25 },
-        "fresh-market": { "price": 1.48, "promoPrice": null, "stock": 20 },
-        "megamarket": { "price": 1.45, "promoPrice": null, "stock": 32 }
+        "el-placer": {
+          "price": 1.48,
+          "promoPrice": null,
+          "stock": 25
+        },
+        "fresh-market": {
+          "price": 1.48,
+          "promoPrice": null,
+          "stock": 20
+        },
+        "megamarket": {
+          "price": 1.45,
+          "promoPrice": null,
+          "stock": 32
+        }
       }
     },
     {
@@ -173,12 +308,24 @@
       "presentation": "500 g",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cafe_desayuno.webp",
+      "image": "./assets/products/real/cafe_fama.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 5.90, "promoPrice": null, "stock": 14 },
-        "fresh-market": { "price": 5.85, "promoPrice": null, "stock": 11 },
-        "megamarket": { "price": 5.90, "promoPrice": null, "stock": 9 }
+        "el-placer": {
+          "price": 5.9,
+          "promoPrice": null,
+          "stock": 14
+        },
+        "fresh-market": {
+          "price": 5.85,
+          "promoPrice": null,
+          "stock": 11
+        },
+        "megamarket": {
+          "price": 5.9,
+          "promoPrice": null,
+          "stock": 9
+        }
       }
     },
     {
@@ -193,9 +340,21 @@
       "image": "./assets/products/panaderia_quesos.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 6.40, "promoPrice": null, "stock": 12 },
-        "fresh-market": { "price": 6.30, "promoPrice": null, "stock": 10 },
-        "megamarket": { "price": 6.20, "promoPrice": null, "stock": 16 }
+        "el-placer": {
+          "price": 6.4,
+          "promoPrice": null,
+          "stock": 12
+        },
+        "fresh-market": {
+          "price": 6.3,
+          "promoPrice": null,
+          "stock": 10
+        },
+        "megamarket": {
+          "price": 6.2,
+          "promoPrice": null,
+          "stock": 16
+        }
       }
     },
     {
@@ -207,12 +366,24 @@
       "presentation": "1 L",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/bebidas_lacteos.webp",
+      "image": "./assets/products/real/leche_los_andes.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 2.15, "promoPrice": null, "stock": 16 },
-        "fresh-market": { "price": 2.15, "promoPrice": null, "stock": 12 },
-        "megamarket": { "price": 2.10, "promoPrice": null, "stock": 20 }
+        "el-placer": {
+          "price": 2.15,
+          "promoPrice": null,
+          "stock": 16
+        },
+        "fresh-market": {
+          "price": 2.15,
+          "promoPrice": null,
+          "stock": 12
+        },
+        "megamarket": {
+          "price": 2.1,
+          "promoPrice": null,
+          "stock": 20
+        }
       }
     },
     {
@@ -227,9 +398,21 @@
       "image": "./assets/products/carniceria_frescos.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 5.40, "promoPrice": null, "stock": 18 },
-        "fresh-market": { "price": 5.20, "promoPrice": null, "stock": 15 },
-        "megamarket": { "price": 5.30, "promoPrice": null, "stock": 12 }
+        "el-placer": {
+          "price": 5.4,
+          "promoPrice": null,
+          "stock": 18
+        },
+        "fresh-market": {
+          "price": 5.2,
+          "promoPrice": null,
+          "stock": 15
+        },
+        "megamarket": {
+          "price": 5.3,
+          "promoPrice": null,
+          "stock": 12
+        }
       }
     },
     {
@@ -244,9 +427,21 @@
       "image": "./assets/products/carniceria_frescos.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 8.40, "promoPrice": null, "stock": 10 },
-        "fresh-market": { "price": 8.20, "promoPrice": null, "stock": 8 },
-        "megamarket": { "price": 8.10, "promoPrice": null, "stock": 14 }
+        "el-placer": {
+          "price": 8.4,
+          "promoPrice": null,
+          "stock": 10
+        },
+        "fresh-market": {
+          "price": 8.2,
+          "promoPrice": null,
+          "stock": 8
+        },
+        "megamarket": {
+          "price": 8.1,
+          "promoPrice": null,
+          "stock": 14
+        }
       }
     },
     {
@@ -261,9 +456,21 @@
       "image": "./assets/products/carniceria_frescos.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 9.80, "promoPrice": null, "stock": 6 },
-        "fresh-market": { "price": 9.60, "promoPrice": null, "stock": 5 },
-        "megamarket": { "price": 9.50, "promoPrice": null, "stock": 8 }
+        "el-placer": {
+          "price": 9.8,
+          "promoPrice": null,
+          "stock": 6
+        },
+        "fresh-market": {
+          "price": 9.6,
+          "promoPrice": null,
+          "stock": 5
+        },
+        "megamarket": {
+          "price": 9.5,
+          "promoPrice": null,
+          "stock": 8
+        }
       }
     },
     {
@@ -278,9 +485,21 @@
       "image": "./assets/products/frutas_verduras.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 2.10, "promoPrice": null, "stock": 20 },
-        "fresh-market": { "price": 1.95, "promoPrice": null, "stock": 26 },
-        "megamarket": { "price": 2.05, "promoPrice": null, "stock": 18 }
+        "el-placer": {
+          "price": 2.1,
+          "promoPrice": null,
+          "stock": 20
+        },
+        "fresh-market": {
+          "price": 1.95,
+          "promoPrice": null,
+          "stock": 26
+        },
+        "megamarket": {
+          "price": 2.05,
+          "promoPrice": null,
+          "stock": 18
+        }
       }
     },
     {
@@ -295,9 +514,21 @@
       "image": "./assets/products/frutas_verduras.webp",
       "isPromo": false,
       "inventory": {
-        "el-placer": { "price": 1.35, "promoPrice": null, "stock": 24 },
-        "fresh-market": { "price": 1.25, "promoPrice": null, "stock": 30 },
-        "megamarket": { "price": 1.30, "promoPrice": null, "stock": 22 }
+        "el-placer": {
+          "price": 1.35,
+          "promoPrice": null,
+          "stock": 24
+        },
+        "fresh-market": {
+          "price": 1.25,
+          "promoPrice": null,
+          "stock": 30
+        },
+        "megamarket": {
+          "price": 1.3,
+          "promoPrice": null,
+          "stock": 22
+        }
       }
     },
     {
@@ -309,12 +540,24 @@
       "presentation": "4 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/mascotas_alimento.webp",
+      "image": "./assets/products/real/dogourmet_pollo_4kg.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 23.04, "promoPrice": 18.43, "stock": 7 },
-        "fresh-market": { "price": 23.04, "promoPrice": 18.43, "stock": 5 },
-        "megamarket": { "price": 23.04, "promoPrice": 18.43, "stock": 9 }
+        "el-placer": {
+          "price": 23.04,
+          "promoPrice": 18.43,
+          "stock": 7
+        },
+        "fresh-market": {
+          "price": 23.04,
+          "promoPrice": 18.43,
+          "stock": 5
+        },
+        "megamarket": {
+          "price": 23.04,
+          "promoPrice": 18.43,
+          "stock": 9
+        }
       }
     },
     {
@@ -326,12 +569,24 @@
       "presentation": "18 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/mascotas_alimento.webp",
+      "image": "./assets/products/real/dogourmet_parrilla_18kg.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 82.16, "promoPrice": 65.73, "stock": 2 },
-        "fresh-market": { "price": 82.16, "promoPrice": 65.73, "stock": 0 },
-        "megamarket": { "price": 82.16, "promoPrice": 65.73, "stock": 4 }
+        "el-placer": {
+          "price": 82.16,
+          "promoPrice": 65.73,
+          "stock": 2
+        },
+        "fresh-market": {
+          "price": 82.16,
+          "promoPrice": 65.73,
+          "stock": 0
+        },
+        "megamarket": {
+          "price": 82.16,
+          "promoPrice": 65.73,
+          "stock": 4
+        }
       }
     },
     {
@@ -343,12 +598,24 @@
       "presentation": "1 kg",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/mascotas_alimento.webp",
+      "image": "./assets/products/real/dogourmet_carne_1kg.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 6.46, "promoPrice": 5.17, "stock": 14 },
-        "fresh-market": { "price": 6.46, "promoPrice": 5.17, "stock": 12 },
-        "megamarket": { "price": 6.46, "promoPrice": 5.17, "stock": 16 }
+        "el-placer": {
+          "price": 6.46,
+          "promoPrice": 5.17,
+          "stock": 14
+        },
+        "fresh-market": {
+          "price": 6.46,
+          "promoPrice": 5.17,
+          "stock": 12
+        },
+        "megamarket": {
+          "price": 6.46,
+          "promoPrice": 5.17,
+          "stock": 16
+        }
       }
     },
     {
@@ -360,12 +627,24 @@
       "presentation": "90 g",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_bucal.webp",
+      "image": "./assets/products/real/oralb_3dwhite.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 3.50, "promoPrice": 2.80, "stock": 16 },
-        "fresh-market": { "price": 3.50, "promoPrice": 2.80, "stock": 12 },
-        "megamarket": { "price": 3.50, "promoPrice": 2.80, "stock": 18 }
+        "el-placer": {
+          "price": 3.5,
+          "promoPrice": 2.8,
+          "stock": 16
+        },
+        "fresh-market": {
+          "price": 3.5,
+          "promoPrice": 2.8,
+          "stock": 12
+        },
+        "megamarket": {
+          "price": 3.5,
+          "promoPrice": 2.8,
+          "stock": 18
+        }
       }
     },
     {
@@ -377,12 +656,24 @@
       "presentation": "1 und",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_bucal.webp",
+      "image": "./assets/products/real/oralb_cepillo.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 1.18, "promoPrice": 0.94, "stock": 25 },
-        "fresh-market": { "price": 1.18, "promoPrice": 0.94, "stock": 20 },
-        "megamarket": { "price": 1.18, "promoPrice": 0.94, "stock": 30 }
+        "el-placer": {
+          "price": 1.18,
+          "promoPrice": 0.94,
+          "stock": 25
+        },
+        "fresh-market": {
+          "price": 1.18,
+          "promoPrice": 0.94,
+          "stock": 20
+        },
+        "megamarket": {
+          "price": 1.18,
+          "promoPrice": 0.94,
+          "stock": 30
+        }
       }
     },
     {
@@ -394,12 +685,24 @@
       "presentation": "50 m",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_bucal.webp",
+      "image": "./assets/products/real/oralb_hilo.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 3.80, "promoPrice": 3.04, "stock": 9 },
-        "fresh-market": { "price": 3.80, "promoPrice": 3.04, "stock": 6 },
-        "megamarket": { "price": 3.80, "promoPrice": 3.04, "stock": 10 }
+        "el-placer": {
+          "price": 3.8,
+          "promoPrice": 3.04,
+          "stock": 9
+        },
+        "fresh-market": {
+          "price": 3.8,
+          "promoPrice": 3.04,
+          "stock": 6
+        },
+        "megamarket": {
+          "price": 3.8,
+          "promoPrice": 3.04,
+          "stock": 10
+        }
       }
     },
     {
@@ -411,12 +714,24 @@
       "presentation": "10 und",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_femenino.webp",
+      "image": "./assets/products/real/always_dia.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 3.99, "promoPrice": 3.19, "stock": 14 },
-        "fresh-market": { "price": 3.99, "promoPrice": 3.19, "stock": 11 },
-        "megamarket": { "price": 3.99, "promoPrice": 3.19, "stock": 15 }
+        "el-placer": {
+          "price": 3.99,
+          "promoPrice": 3.19,
+          "stock": 14
+        },
+        "fresh-market": {
+          "price": 3.99,
+          "promoPrice": 3.19,
+          "stock": 11
+        },
+        "megamarket": {
+          "price": 3.99,
+          "promoPrice": 3.19,
+          "stock": 15
+        }
       }
     },
     {
@@ -428,12 +743,24 @@
       "presentation": "80 und",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_femenino.webp",
+      "image": "./assets/products/real/always_protectores.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 10.59, "promoPrice": 8.47, "stock": 6 },
-        "fresh-market": { "price": 10.59, "promoPrice": 8.47, "stock": 5 },
-        "megamarket": { "price": 10.59, "promoPrice": 8.47, "stock": 8 }
+        "el-placer": {
+          "price": 10.59,
+          "promoPrice": 8.47,
+          "stock": 6
+        },
+        "fresh-market": {
+          "price": 10.59,
+          "promoPrice": 8.47,
+          "stock": 5
+        },
+        "megamarket": {
+          "price": 10.59,
+          "promoPrice": 8.47,
+          "stock": 8
+        }
       }
     },
     {
@@ -445,12 +772,24 @@
       "presentation": "18 und",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_femenino.webp",
+      "image": "./assets/products/real/tampax_pearl.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 16.78, "promoPrice": 13.42, "stock": 0 },
-        "fresh-market": { "price": 16.78, "promoPrice": 13.42, "stock": 0 },
-        "megamarket": { "price": 16.78, "promoPrice": 13.42, "stock": 0 }
+        "el-placer": {
+          "price": 16.78,
+          "promoPrice": 13.42,
+          "stock": 0
+        },
+        "fresh-market": {
+          "price": 16.78,
+          "promoPrice": 13.42,
+          "stock": 0
+        },
+        "megamarket": {
+          "price": 16.78,
+          "promoPrice": 13.42,
+          "stock": 0
+        }
       }
     },
     {
@@ -462,12 +801,24 @@
       "presentation": "400 ml",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_cabello.webp",
+      "image": "./assets/products/real/herbal_lavanda.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 8.23, "promoPrice": 6.58, "stock": 8 },
-        "fresh-market": { "price": 8.23, "promoPrice": 6.58, "stock": 7 },
-        "megamarket": { "price": 8.23, "promoPrice": 6.58, "stock": 10 }
+        "el-placer": {
+          "price": 8.23,
+          "promoPrice": 6.58,
+          "stock": 8
+        },
+        "fresh-market": {
+          "price": 8.23,
+          "promoPrice": 6.58,
+          "stock": 7
+        },
+        "megamarket": {
+          "price": 8.23,
+          "promoPrice": 6.58,
+          "stock": 10
+        }
       }
     },
     {
@@ -479,12 +830,24 @@
       "presentation": "400 ml",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/cuidado_cabello.webp",
+      "image": "./assets/products/real/pantene_restauracion.webp",
       "isPromo": true,
       "inventory": {
-        "el-placer": { "price": 10.61, "promoPrice": 8.49, "stock": 11 },
-        "fresh-market": { "price": 10.61, "promoPrice": 8.49, "stock": 9 },
-        "megamarket": { "price": 10.61, "promoPrice": 8.49, "stock": 13 }
+        "el-placer": {
+          "price": 10.61,
+          "promoPrice": 8.49,
+          "stock": 11
+        },
+        "fresh-market": {
+          "price": 10.61,
+          "promoPrice": 8.49,
+          "stock": 9
+        },
+        "megamarket": {
+          "price": 10.61,
+          "promoPrice": 8.49,
+          "stock": 13
+        }
       }
     }
   ]

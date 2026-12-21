@@ -1,8 +1,8 @@
 {
   "bcv": {
-    "rate": 940.77,
+    "rate": 947.4,
     "source": "BCV Oficial (ve.dolarapi.com)",
-    "updatedAt": "2026-12-18T00:00:00-04:00"
+    "updatedAt": "2026-12-21T00:00:00-04:00"
   },
   "tiktok": {
     "handle": "@hipermercadoelplacer",
@@ -31,49 +31,8 @@
         "thumb": "./assets/tiktok/clip_2.webp",
         "url": "https://www.tiktok.com/@hipermercadoelplacer/video/7709199609217699090",
         "embedUrl": "https://www.tiktok.com/player/v1/7709199609217699090?autoplay=1&rel=0"
-      },
-      {
-        "id": "7708782643797609736",
-        "isContest": false,
-        "tag": "Hipermercado El Placer",
-        "title": "Los carritos no mienten, ¿cuál de estos define tu visita de hoy? Desliza y cuéntanos cuál…",
-        "fullDesc": "Los carritos no mienten, ¿cuál de estos define tu visita de hoy? Desliza y cuéntanos cuál eres tú. 👇✨",
-        "plays": "2.7K",
-        "thumb": "./assets/tiktok/clip_3.webp",
-        "url": "https://www.tiktok.com/@hipermercadoelplacer/video/7708782643797609736",
-        "embedUrl": "https://www.tiktok.com/player/v1/7708782643797609736?autoplay=1&rel=0"
-      },
-      {
-        "id": "7700267999764155655",
-        "isContest": false,
-        "tag": "Hipermercado El Placer",
-        "title": "Aprovecha 4 DÍAS DE OFERTAS del 23 de octubre al 26 de octubre del 2026 y equipa tu hogar…",
-        "fullDesc": "Aprovecha 4 DÍAS DE OFERTAS del 23 de octubre al 26 de octubre del 2026 y equipa tu hogar con los mejores productos al mejor precio! 💳 Recuerda que puedes realizar tus compras pagando a cuotas con Cashea. 🛵 ¿Prefieres no salir de casa? Pídelo directo a tu puerta con nuestro servicio de Delivery en Barinas. 📍 Disponible en todas nuestras sedes: • Hipermercado",
-        "plays": "4.7K",
-        "thumb": "./assets/tiktok/clip_4.webp",
-        "url": "https://www.tiktok.com/@hipermercadoelplacer/video/7700267999764155655",
-        "embedUrl": "https://www.tiktok.com/player/v1/7700267999764155655?autoplay=1&rel=0"
-      },
-      {
-        "id": "7698738194967235860",
-        "isContest": false,
-        "tag": "Hipermercado El Placer",
-        "title": "¿Buscando una opción rica, práctica y cremosa para tu mesa? 🥣✨ En Hipermercado El Placer…",
-        "fullDesc": "¿Buscando una opción rica, práctica y cremosa para tu mesa? 🥣✨ En Hipermercado El Placer nos encanta traerte productos que consientan a tu familia y resuelvan tus días: Queso Labneh Melo 🌿 Elaborado a base de yogurt griego, es súper cremoso y perfecto para acompañar cualquier momento. 🧀 Tradicional: El favorito de las mañanas. 🍃 Pesto: Con toda la frescura d",
-        "plays": "1.2K",
-        "thumb": "./assets/tiktok/clip_5.webp",
-        "url": "https://www.tiktok.com/@hipermercadoelplacer/video/7698738194967235860",
-        "embedUrl": "https://www.tiktok.com/player/v1/7698738194967235860?autoplay=1&rel=0"
       }
     ]
   },
-  "socialPhotos": [
-    "frutas.webp",
-    "ofertas.webp",
-    "lacteos.webp",
-    "mascotas.webp",
-    "hogar.webp",
-    "cashea.webp"
-  ],
-  "syncedAt": "2026-12-20T20:25:17Z"
+  "syncedAt": "2026-12-21T10:58:25Z"
 }

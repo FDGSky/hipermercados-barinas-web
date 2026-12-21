@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel de Inventario y Pedidos — El Placer · Fresh Market · Mega Market</title>
-  <meta name="robots" content="noindex" />
+  <title>Acceso Gerencia — Panel de Inventario y Sedes</title>
+  <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="./assets/logos/fresh-market.webp" type="image/webp" />
   <meta name="theme-color" content="#134E1A" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/app.css?v=20261220b" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261221a" />
 </head>
 <body>
   <header class="site-header">
@@ -23,19 +23,41 @@
         <a href="./index.html" class="cobrand-logo-link is-mega"><img src="./assets/logos/mega-market.webp" width="126" height="48" alt="Mega Market" /></a>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <a href="./index.html" class="btn btn-header-light btn-sm">← Inicio</a>
-        <a href="./buscar.html" class="btn btn-header-light btn-sm">Buscar</a>
-        <a href="./activaciones.html" class="btn btn-header-light btn-sm">Activaciones</a>
+        <a href="./index.html" class="btn btn-header-light btn-sm">← Volver a la tienda</a>
+        <button type="button" id="admin-logout-btn" class="btn btn-header-light btn-sm" hidden>Cerrar sesión Admin</button>
       </div>
     </div>
   </header>
 
-  <main class="sec">
+  <!-- ADMIN ACCESS GATE (BLOCKED FOR REGULAR SHOPPERS) -->
+  <section id="admin-gate" class="wrap admin-gate-wrap" aria-label="Acceso restringido a gerencia">
+    <div class="admin-gate-card">
+      <div>
+        <span style="font-size:11.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--mega-navy)">Uso exclusivo de gerencia</span>
+        <h1 style="margin-top:4px">Panel de Control e Inventario</h1>
+      </div>
+      <p>Esta sección está reservada para el equipo administrativo de El Placer, Fresh Market y Mega Market. Ingresa la clave de acceso autorizada para gestionar stock, pedidos, activaciones y configuración de sedes.</p>
+      <form id="admin-gate-form" style="display:flex;flex-direction:column;gap:12px">
+        <div class="field">
+          <label for="admin-pin-input">Clave de acceso gerencial</label>
+          <input id="admin-pin-input" class="input-field" type="password" autocomplete="current-password" required placeholder="Ingresa la clave de gerencia" />
+          <p id="admin-pin-err" class="field-err" hidden></p>
+        </div>
+        <button type="submit" class="btn btn-navy btn-full">Ingresar al panel →</button>
+      </form>
+      <p style="font-size:12px;color:var(--muted)">
+        Nota de seguridad: En producción con Supabase, el acceso se controla con usuarios individuales y roles <code>store_staff</code> / <code>super_admin</code> verificados en servidor (RLS).
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN ADMIN WORKSPACE (HIDDEN UNTIL AUTHENTICATED) -->
+  <main id="admin-main" class="sec" hidden>
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <h1 class="sec-title" style="font-size:clamp(22px,3vw,30px)">Panel de Inventario, Pedidos y Sedes</h1>
-          <p class="sec-sub">Los cambios que hagas aquí actualizan la tienda al instante (incluso en otras pestañas abiertas) y marcan «Agotado» al llegar a 0.</p>
+          <h1 class="sec-title" style="font-size:clamp(22px,3vw,30px)">Panel de Inventario, Pedidos y Activaciones</h1>
+          <p class="sec-sub">Los cambios actualizan la tienda al instante y marcan «Agotado» al llegar a 0.</p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <label for="admin-store-scope" class="sr-only">Filtrar por sede</label>
@@ -54,7 +76,7 @@
         <button type="button" class="cat-pill" data-tab="inventory" role="tab" aria-selected="true">Inventario y CSV</button>
         <button type="button" class="cat-pill" data-tab="orders" role="tab" aria-selected="false">Pedidos y Despacho</button>
         <button type="button" class="cat-pill" data-tab="activations" role="tab" aria-selected="false">Activaciones / Promotores</button>
-        <button type="button" class="cat-pill" data-tab="settings" role="tab" aria-selected="false">WhatsApp, BCV y Supabase</button>
+        <button type="button" class="cat-pill" data-tab="settings" role="tab" aria-selected="false">WhatsApp, Correos y BCV</button>
       </div>
 
       <div id="admin-panel-mount"></div>
@@ -63,11 +85,14 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/config.js?v=20261220b"></script>
-  <script src="./assets/store-engine.js?v=20261220b"></script>
+  <script src="./assets/config.js?v=20261221a"></script>
+  <script src="./assets/store-engine.js?v=20261221a"></script>
   <script>
     (function () {
       const E = window.HiperEngine;
+      const CFG = window.HIPER_CONFIG || {};
+      const ADMIN_SESSION_KEY = "hiper_admin_auth_v3";
+
       let db = null;
       let activeTab = "inventory";
       let storeScope = "all";
@@ -82,6 +107,43 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
       }
+
+      function isAuthorized() {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+      }
+
+      function syncGateVisibility() {
+        const authed = isAuthorized();
+        document.getElementById("admin-gate").hidden = authed;
+        document.getElementById("admin-main").hidden = !authed;
+        document.getElementById("admin-logout-btn").hidden = !authed;
+        if (authed && db) render();
+      }
+
+      document.getElementById("admin-gate-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const inp = document.getElementById("admin-pin-input");
+        const err = document.getElementById("admin-pin-err");
+        const expected = String(CFG.ADMIN_PIN || "HIPER2026").trim();
+        if (String(inp.value || "").trim() === expected) {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+          inp.value = "";
+          err.hidden = true;
+          syncGateVisibility();
+          toast("Acceso gerencial concedido.");
+        } else {
+          err.textContent = "Clave incorrecta. Solicita el acceso a la gerencia general.";
+          err.hidden = false;
+          inp.focus();
+          inp.select();
+        }
+      });
+
+      document.getElementById("admin-logout-btn").addEventListener("click", () => {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        syncGateVisibility();
+        toast("Sesión administrativa cerrada.");
+      });
 
       function renderKpis() {
         const slugs = storeScope === "all" ? db.stores.map(s => s.slug) : [storeScope];
@@ -195,8 +257,8 @@
           return `
             <div class="empty-box">
               <h3>Todavía no hay pedidos registrados</h3>
-              <p>Haz un pedido de prueba desde la tienda principal para ver aquí el descuento de stock, el ticket de WhatsApp y la reposición al cancelar.</p>
-              <a href="./index.html" class="btn btn-primary">Ir a la tienda →</a>
+              <p>Haz un pedido de prueba desde el buscador para ver aquí el descuento de stock, el ticket de WhatsApp y la reposición al cancelar.</p>
+              <a href="./buscar.html" class="btn btn-primary">Ir al buscador →</a>
             </div>
           `;
         }
@@ -243,27 +305,50 @@
           return `
             <div class="empty-box">
               <h3>Sin solicitudes de activaciones aún</h3>
-              <p>Cuando un promotor registre una degustación en tienda desde activaciones.html, aparecerá aquí organizada por sucursal.</p>
+              <p>Cuando un promotor registre una degustación desde activaciones.html, aparecerá aquí organizada por sucursal (además del envío por Correo/WhatsApp).</p>
               <a href="./activaciones.html" class="btn btn-primary">Abrir formulario de promotores</a>
             </div>
           `;
         }
         return `
+          <div class="toolbar-row" style="margin-bottom:14px">
+            <span class="results-count tabular">${acts.length} solicitud${acts.length === 1 ? "" : "es"} registradas</span>
+            <button type="button" id="act-csv-export-btn" class="btn btn-outline btn-sm">Exportar Activaciones CSV</button>
+          </div>
           <div style="display:flex;flex-direction:column;gap:12px">
             ${acts
-              .map(
-                a => `
-                <article class="hero-panel" style="padding:18px">
-                  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                    <strong>${E.esc(a.brandName)} · ${E.esc(a.storeName)}</strong>
-                    <span class="badge badge-ok">${E.esc(a.activityDate)} · ${E.esc(a.scheduleText)}</span>
-                  </div>
-                  <div style="font-size:13.5px;color:var(--ink-2)">
-                    Supervisor: <strong>${E.esc(a.supervisorName)}</strong> (${E.esc(a.supervisorPhone)}) · Promotor: <strong>${E.esc(a.promoterName)}</strong> (${E.esc(a.promoterPhone)})
-                  </div>
-                  ${a.notes ? `<div style="font-size:13px;color:var(--muted)">Notas: ${E.esc(a.notes)}</div>` : ""}
-                </article>`
-              )
+              .map(a => {
+                const statusBadge =
+                  a.status === "approved"
+                    ? `<span class="badge badge-ok">Aprobada</span>`
+                    : a.status === "rejected"
+                    ? `<span class="badge badge-out">Rechazada</span>`
+                    : `<span class="badge badge-low">Pendiente</span>`;
+                const supDigits = E.sanitizeDigits(a.supervisorPhone);
+                const supWa = supDigits.length >= 10
+                  ? `https://wa.me/${supDigits.startsWith("0") ? "58" + supDigits.slice(1) : supDigits}?text=${encodeURIComponent(`Hola ${a.supervisorName}, le escribimos de ${a.storeName} sobre su solicitud de activación de ${a.brandName} para el ${a.activityDate}.`)}`
+                  : null;
+                return `
+                  <article class="hero-panel" style="padding:18px;gap:10px">
+                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+                      <div>
+                        <strong style="font-size:16px">${E.esc(a.brandName)} · ${E.esc(a.storeName)}</strong>
+                        <div style="font-size:12.5px;color:var(--muted)">Fecha: ${E.esc(a.activityDate)} · Horario: ${E.esc(a.scheduleText)}</div>
+                      </div>
+                      ${statusBadge}
+                    </div>
+                    <div style="font-size:13.5px;color:var(--ink-2)">
+                      Supervisor: <strong>${E.esc(a.supervisorName)}</strong> (${E.esc(a.supervisorPhone)}) · Promotor: <strong>${E.esc(a.promoterName)}</strong> (${E.esc(a.promoterPhone)})
+                    </div>
+                    ${a.notes ? `<div style="font-size:13px;color:var(--muted)">Requerimientos: ${E.esc(a.notes)}</div>` : ""}
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      ${a.status !== "approved" ? `<button type="button" class="btn btn-primary btn-sm" data-act-status="approved" data-act-id="${E.esc(a.id)}">Aprobar</button>` : ""}
+                      ${a.status !== "rejected" ? `<button type="button" class="btn btn-danger-outline btn-sm" data-act-status="rejected" data-act-id="${E.esc(a.id)}">Rechazar</button>` : ""}
+                      ${supWa ? `<a href="${E.safeUrl(supWa)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">Responder al Supervisor por WhatsApp ↗</a>` : ""}
+                    </div>
+                  </article>
+                `;
+              })
               .join("")}
           </div>
         `;
@@ -271,11 +356,11 @@
 
       function renderSettingsTab() {
         return `
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
             <div class="hero-panel">
               <div>
-                <h2 style="margin:0 0 8px;font-size:18px">WhatsApp y Coordenadas de las 3 Sedes</h2>
-                <p class="sec-sub" style="margin-bottom:16px">Formato WhatsApp E.164 sin símbolo + (ej. 584141234567). Al guardarlo, los pedidos redirigen directo al WhatsApp real de esa sede.</p>
+                <h2 style="margin:0 0 8px;font-size:18px">WhatsApp, Correos y GPS de las 3 Sedes</h2>
+                <p class="sec-sub" style="margin-bottom:16px">Configura el WhatsApp E.164 (ej. 584141234567) y el correo de mercadeo de cada sucursal para pedidos y activaciones.</p>
                 <form id="stores-settings-form" style="display:flex;flex-direction:column;gap:14px">
                   ${db.stores
                     .map(
@@ -283,8 +368,12 @@
                       <div style="padding:12px;border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;gap:8px">
                         <strong>${E.esc(s.name)} (${E.esc(s.sector)})</strong>
                         <div class="field">
-                          <label for="wa-${E.esc(s.slug)}">WhatsApp pedidos (${E.esc(s.shortCode)})</label>
+                          <label for="wa-${E.esc(s.slug)}">WhatsApp pedidos y gerencia (${E.esc(s.shortCode)})</label>
                           <input id="wa-${E.esc(s.slug)}" name="wa_${E.esc(s.slug)}" class="input-field" type="tel" inputmode="numeric" value="${E.esc(s.whatsappE164 || "")}" placeholder="Ej. 584141234567" />
+                        </div>
+                        <div class="field">
+                          <label for="em-${E.esc(s.slug)}">Correo de Activaciones / Mercadeo (${E.esc(s.shortCode)})</label>
+                          <input id="em-${E.esc(s.slug)}" name="em_${E.esc(s.slug)}" class="input-field" type="email" value="${E.esc(s.activationEmail || "")}" placeholder="mercadeo@sede.com" />
                         </div>
                         <div class="form-grid">
                           <div class="field">
@@ -324,7 +413,7 @@
                 <div class="routing-box" style="margin-bottom:16px">
                   <strong>Conexión a Supabase (Producción)</strong>
                   <p>Estado actual: <strong>${E.isSupabaseConfigured() ? "Conectado a Supabase" : "Modo Piloto Local activo"}</strong>.</p>
-                  <p>Para pasar a base de datos multiusuario en la nube: crea un proyecto gratuito en Supabase, ejecuta el archivo <code>supabase/schema.sql</code> incluido en este repositorio y pega tu URL + Anon Key en <code>assets/config.js</code>.</p>
+                  <p>Ejecuta <code>supabase/schema.sql</code> en tu proyecto Supabase y pega tu URL + Anon Key en <code>assets/config.js</code> para sincronización multiusuario y roles reales en servidor.</p>
                 </div>
 
                 <button type="button" id="reset-pilot-btn" class="btn btn-danger-outline btn-sm">Restaurar catálogo piloto inicial</button>
@@ -335,6 +424,7 @@
       }
 
       function render() {
+        if (!isAuthorized() || !db) return;
         renderKpis();
         document.querySelectorAll("#admin-tabs .cat-pill").forEach(b => {
           b.setAttribute("aria-selected", String(b.dataset.tab === activeTab));
@@ -381,6 +471,8 @@
       });
 
       document.addEventListener("click", async e => {
+        if (!isAuthorized()) return;
+
         const adj = e.target.closest("[data-adj]");
         if (adj) {
           const pid = adj.dataset.pid;
@@ -409,7 +501,30 @@
           a.href = URL.createObjectURL(blob);
           a.download = `inventario_${storeScope}.csv`;
           a.click();
-          toast("Archivo CSV descargado.");
+          toast("Archivo CSV de inventario descargado.");
+          return;
+        }
+        if (e.target.id === "act-csv-export-btn") {
+          const acts = (db.activations || []).filter(a => storeScope === "all" || a.storeSlug === storeScope);
+          const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
+          const rows = ["fecha_registro,sede,fecha_propuesta,horario,marca,supervisor,tel_supervisor,promotor,tel_promotor,estado,notas"];
+          acts.forEach(a => {
+            rows.push([a.createdAt, a.storeName, a.activityDate, a.scheduleText, a.brandName, a.supervisorName, a.supervisorPhone, a.promoterName, a.promoterPhone, a.status, a.notes].map(q).join(","));
+          });
+          const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `activaciones_${storeScope}.csv`;
+          a.click();
+          toast("CSV de activaciones descargado.");
+          return;
+        }
+        const actSt = e.target.closest("[data-act-status]");
+        if (actSt) {
+          await E.updateActivationStatus(actSt.dataset.actId, actSt.dataset.actStatus);
+          db = await E.initDb();
+          render();
+          toast(actSt.dataset.actStatus === "approved" ? "Activación aprobada." : "Activación rechazada.");
           return;
         }
         const cf = e.target.closest("[data-order-confirm]");
@@ -444,12 +559,14 @@
       });
 
       document.addEventListener("submit", async e => {
+        if (!isAuthorized()) return;
         if (e.target.id === "stores-settings-form") {
           e.preventDefault();
           const fd = new FormData(e.target);
           for (const s of db.stores) {
             await E.updateStoreSettings(s.slug, {
               whatsappE164: fd.get("wa_" + s.slug),
+              activationEmail: fd.get("em_" + s.slug),
               lat: Number(fd.get("lat_" + s.slug)),
               lng: Number(fd.get("lng_" + s.slug))
             });
@@ -474,10 +591,10 @@
 
       async function boot() {
         db = await E.initDb();
-        render();
+        syncGateVisibility();
         E.subscribe(async () => {
           db = await E.initDb();
-          render();
+          if (isAuthorized()) render();
         });
       }
       boot();

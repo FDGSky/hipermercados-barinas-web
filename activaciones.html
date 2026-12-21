@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Activaciones y Degustaciones en Tienda — El Placer · Fresh Market · Mega Market</title>
-  <meta name="description" content="Pre-registro de activaciones comerciales y degustaciones en Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market en Barinas." />
+  <meta name="description" content="Registro de activaciones comerciales y degustaciones para marcas y promotores en Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market en Barinas." />
   <link rel="icon" href="./assets/logos/fresh-market.webp" type="image/webp" />
   <meta name="theme-color" content="#134E1A" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/app.css?v=20261220b" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261221a" />
 </head>
-<body>
+<body class="act-page-bg">
   <header class="site-header">
     <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap">
-      <div class="cobrand-trio">
+      <div class="cobrand-trio" aria-label="Hipermercado El Placer, Fresh Market y Mega Market">
         <a href="./index.html" class="cobrand-logo-link"><img src="./assets/logos/el-placer.webp" width="92" height="96" alt="Hipermercado El Placer" /></a>
         <span class="cobrand-sep" aria-hidden="true"></span>
         <a href="./index.html" class="cobrand-logo-link"><img src="./assets/logos/fresh-market.webp" width="104" height="80" alt="Hipermercado Fresh Market" /></a>
@@ -30,98 +30,168 @@
   </header>
 
   <main class="sec">
-    <div class="wrap" style="max-width:780px">
-      <div class="hero-panel">
-        <div>
-          <span class="contest-kicker">Formato de Control y Recepción</span>
-          <h1 class="hero-title" style="margin-top:6px">Activaciones y Degustaciones en Tienda</h1>
-          <p class="hero-sub">Pre-registro para marcas y promotores en <strong>Hipermercado El Placer</strong>, <strong>Hipermercado Fresh Market</strong> e <strong>Inversiones Mega Market</strong> (Barinas).</p>
+    <div class="wrap act-layout">
+      <!-- MAIN EDITORIAL REQUEST SHEET -->
+      <section class="act-sheet" aria-labelledby="act-main-title">
+        <div class="act-sheet-head">
+          <p class="activations-kicker" style="margin-bottom:6px">Mercadeo y Trade Marketing · Barinas</p>
+          <h1 id="act-main-title">Solicitud de Activación o Degustación</h1>
+          <p>Completa los datos de tu marca, fecha y equipo de promoción. Al enviar, generamos el despacho directo hacia el <strong>correo de mercadeo</strong> y el <strong>WhatsApp de gerencia</strong> de la sucursal elegida.</p>
         </div>
 
-        <form id="activation-form" novalidate style="display:flex;flex-direction:column;gap:16px">
-          <fieldset style="border:1px solid var(--border);border-radius:14px;padding:16px;margin:0">
-            <legend style="font-weight:800;font-size:13.5px;padding:0 6px;color:var(--brand)">1. Sucursal donde deseas realizar la actividad *</legend>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px">
-              <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-weight:600">
+        <form id="activation-form" novalidate style="display:flex;flex-direction:column;gap:20px">
+          <div>
+            <span class="act-step-label">1. Selecciona la sucursal destino *</span>
+            <div class="act-store-grid" id="act-store-grid" role="radiogroup" aria-label="Sucursal donde realizarás la activación">
+              <label class="act-store-option" style="--opt-accent:#EA580C">
                 <input type="radio" name="storeSlug" value="el-placer" required />
-                Hipermercado El Placer
+                <img src="./assets/logos/el-placer.webp" alt="Hipermercado El Placer" />
+                <strong>Hipermercado El Placer</strong>
+                <span>Alto Barinas Norte</span>
               </label>
-              <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-weight:600">
+              <label class="act-store-option" style="--opt-accent:#1B6B24">
                 <input type="radio" name="storeSlug" value="fresh-market" required />
-                Hipermercado Fresh Market
+                <img src="./assets/logos/fresh-market.webp" alt="Hipermercado Fresh Market" />
+                <strong>Hipermercado Fresh Market</strong>
+                <span>Alto Barinas Sur</span>
               </label>
-              <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-weight:600">
+              <label class="act-store-option" style="--opt-accent:#0B2B7A">
                 <input type="radio" name="storeSlug" value="megamarket" required />
-                Inversiones Mega Market
+                <img src="./assets/logos/mega-market.webp" alt="Inversiones Mega Market" />
+                <strong>Inversiones Mega Market</strong>
+                <span>Av. Cuatricentenaria</span>
               </label>
             </div>
             <p class="field-err" data-err="storeSlug" hidden></p>
-          </fieldset>
+          </div>
 
-          <div class="form-grid">
-            <div class="field">
-              <label for="act-date">2. Fecha propuesta *</label>
-              <input id="act-date" name="activityDate" class="input-field" type="date" required />
-              <p class="field-err" data-err="activityDate" hidden></p>
-            </div>
-            <div class="field">
-              <label for="act-sched">3. Horario de la activación *</label>
-              <input id="act-sched" name="scheduleText" class="input-field" type="text" required placeholder="Ej. 8:00 a.m. - 4:00 p.m." />
-              <p class="field-err" data-err="scheduleText" hidden></p>
-            </div>
-            <div class="field span-2">
-              <label for="act-brand">4. Marca comercial que representas *</label>
-              <input id="act-brand" name="brandName" class="input-field" type="text" required placeholder="Ej. Alimentos Polar / Primor / Sebastián Embutidos" />
-              <p class="field-err" data-err="brandName" hidden></p>
-            </div>
-            <div class="field">
-              <label for="act-sup">5. Nombre del supervisor *</label>
-              <input id="act-sup" name="supervisorName" class="input-field" type="text" required placeholder="Ej. Luis Rodríguez" />
-              <p class="field-err" data-err="supervisorName" hidden></p>
-            </div>
-            <div class="field">
-              <label for="act-sup-tel">6. Teléfono del supervisor *</label>
-              <input id="act-sup-tel" name="supervisorPhone" class="input-field" type="tel" inputmode="tel" required placeholder="Ej. 0414-1234567" />
-              <p class="field-err" data-err="supervisorPhone" hidden></p>
-            </div>
-            <div class="field">
-              <label for="act-pro">7. Nombre del promotor *</label>
-              <input id="act-pro" name="promoterName" class="input-field" type="text" required placeholder="Ej. Andrea Gómez" />
-              <p class="field-err" data-err="promoterName" hidden></p>
-            </div>
-            <div class="field">
-              <label for="act-pro-tel">8. Teléfono de contacto del promotor *</label>
-              <input id="act-pro-tel" name="promoterPhone" class="input-field" type="tel" inputmode="tel" required placeholder="Ej. 0412-9876543" />
-              <p class="field-err" data-err="promoterPhone" hidden></p>
-            </div>
-            <div class="field span-2">
-              <label for="act-notes">Requerimientos de espacio o degustación (opcional)</label>
-              <textarea id="act-notes" name="notes" class="textarea-field" placeholder="Ej. Stand 1x1 m, toma de corriente, mesa de degustación..."></textarea>
+          <div>
+            <span class="act-step-label">2. Fecha, horario y marca</span>
+            <div class="form-grid">
+              <div class="field">
+                <label for="act-date">Fecha propuesta *</label>
+                <input id="act-date" name="activityDate" class="input-field" type="date" required />
+                <p class="field-err" data-err="activityDate" hidden></p>
+              </div>
+              <div class="field">
+                <label for="act-sched">Horario de la jornada *</label>
+                <input id="act-sched" name="scheduleText" class="input-field" type="text" required placeholder="Ej. 9:00 a.m. - 5:00 p.m." />
+                <p class="field-err" data-err="scheduleText" hidden></p>
+              </div>
+              <div class="field span-2">
+                <label for="act-brand">Marca o distribuidora comercial *</label>
+                <input id="act-brand" name="brandName" class="input-field" type="text" required placeholder="Ej. Alimentos Polar / Pastas Primor / Plumrose" />
+                <p class="field-err" data-err="brandName" hidden></p>
+              </div>
             </div>
           </div>
 
-          <p style="margin:0;font-size:12.5px;color:var(--muted)">Por privacidad, no solicitamos números de cédula ni documentos de identidad por formulario web; la identificación se presenta directamente en recepción al llegar a la sede.</p>
+          <div>
+            <span class="act-step-label">3. Responsables en piso de venta</span>
+            <div class="form-grid">
+              <div class="field">
+                <label for="act-sup">Nombre del supervisor *</label>
+                <input id="act-sup" name="supervisorName" class="input-field" type="text" required placeholder="Ej. Luis Rodríguez" />
+                <p class="field-err" data-err="supervisorName" hidden></p>
+              </div>
+              <div class="field">
+                <label for="act-sup-tel">Teléfono del supervisor *</label>
+                <input id="act-sup-tel" name="supervisorPhone" class="input-field" type="tel" inputmode="tel" required placeholder="Ej. 0414-1234567" />
+                <p class="field-err" data-err="supervisorPhone" hidden></p>
+              </div>
+              <div class="field">
+                <label for="act-pro">Nombre del promotor *</label>
+                <input id="act-pro" name="promoterName" class="input-field" type="text" required placeholder="Ej. Andrea Gómez" />
+                <p class="field-err" data-err="promoterName" hidden></p>
+              </div>
+              <div class="field">
+                <label for="act-pro-tel">Teléfono del promotor *</label>
+                <input id="act-pro-tel" name="promoterPhone" class="input-field" type="tel" inputmode="tel" required placeholder="Ej. 0412-9876543" />
+                <p class="field-err" data-err="promoterPhone" hidden></p>
+              </div>
+              <div class="field span-2">
+                <label for="act-notes">Requerimientos de montaje o degustación (opcional)</label>
+                <textarea id="act-notes" name="notes" class="textarea-field" placeholder="Ej. Stand 1×1 m, toma de corriente 110V, exhibidor refrigerado, degustación de producto..."></textarea>
+              </div>
+            </div>
+          </div>
 
-          <button type="submit" class="btn btn-primary btn-full">Enviar pre-registro de activación →</button>
+          <p style="margin:0;font-size:12.5px;color:#4B5563;line-height:1.5">
+            Por privacidad, no solicitamos números de cédula ni fotografías de documentos por web; la identificación se presenta directamente en recepción al llegar a la sede.
+          </p>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="btn-editorial">Registrar y preparar envío a Gerencia →</button>
+            <a href="./index.html" class="btn-editorial-outline">Cancelar</a>
+          </div>
         </form>
 
         <div id="activation-result" hidden></div>
-      </div>
+      </section>
+
+      <!-- SIDEBAR: EXPLICIT DATA DESTINATION & RECEIPT RULES -->
+      <aside class="act-aside-card" aria-label="A dónde se envía la solicitud">
+        <h2>¿A dónde llegan estos datos?</h2>
+        <p style="margin:0;font-size:14px;color:#374151;line-height:1.55">
+          Cada solicitud se registra en el historial interno de gerencia de la sede elegida y te entrega los botones listos para enviarla al instante por <strong>correo electrónico</strong> y <strong>WhatsApp</strong> sin escribir de nuevo.
+        </p>
+
+        <div id="act-dest-box" class="act-dest-box">
+          <strong>Selecciona una sucursal a la izquierda</strong>
+          <span>Aquí verás el correo de mercadeo y el canal de WhatsApp de la gerencia que recibirá tu solicitud.</span>
+        </div>
+
+        <div style="border-top:1px solid #E5E2DA;padding-top:16px">
+          <strong style="display:block;font-size:13.5px;color:#141714;margin-bottom:8px">Lineamientos de recepción en tienda</strong>
+          <ul class="act-rules-list">
+            <li>Enviar la solicitud con al menos <strong>48 horas</strong> de anticipación a la jornada.</li>
+            <li>Todo promotor debe llegar uniformado, con su identificación vigente y, si manipula alimentos, certificado de salud y manipulación.</li>
+            <li>La ubicación exacta en pasillo es asignada por el supervisor de piso de la sede.</li>
+          </ul>
+        </div>
+      </aside>
     </div>
   </main>
 
-  <script src="./assets/config.js?v=20261220b"></script>
-  <script src="./assets/store-engine.js?v=20261220b"></script>
+  <script src="./assets/config.js?v=20261221a"></script>
+  <script src="./assets/store-engine.js?v=20261221a"></script>
   <script>
     (function () {
       const E = window.HiperEngine;
       const form = document.getElementById("activation-form");
       const out = document.getElementById("activation-result");
+      const destBox = document.getElementById("act-dest-box");
+      let db = null;
+
+      function updateDestinationPreview(slug) {
+        if (!db || !destBox) return;
+        const st = db.stores.find(s => s.slug === slug);
+        document.querySelectorAll(".act-store-option").forEach(lbl => {
+          const r = lbl.querySelector("input");
+          lbl.classList.toggle("is-selected", Boolean(r && r.checked));
+        });
+        if (!st) return;
+        const hasWa = E.sanitizeDigits(st.whatsappE164).length >= 10 && !/^5800000/.test(E.sanitizeDigits(st.whatsappE164));
+        destBox.style.borderLeftColor = st.color || "#1B6B24";
+        destBox.innerHTML = `
+          <strong>Destino activo: ${E.esc(st.name)}</strong>
+          <div>Correo de Mercadeo: <strong>${E.esc(st.activationEmail || "Por configurar en Gerencia")}</strong></div>
+          <div>WhatsApp Gerencia: <strong>${hasWa ? "+" + E.esc(E.sanitizeDigits(st.whatsappE164)) : "Configuración en curso (usa envío por Correo)"}</strong></div>
+          <div style="margin-top:6px;font-size:12px;color:#4B5563">${E.esc(st.address)}</div>
+        `;
+      }
+
+      document.getElementById("act-store-grid")?.addEventListener("change", e => {
+        if (e.target.name === "storeSlug") {
+          updateDestinationPreview(e.target.value);
+        }
+      });
 
       form.addEventListener("submit", async e => {
         e.preventDefault();
         form.querySelectorAll(".field-err").forEach(el => { el.hidden = true; el.textContent = ""; });
         form.querySelectorAll("[aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
+
         const fd = new FormData(form);
         const res = await E.submitActivationRequest({
           storeSlug: fd.get("storeSlug"),
@@ -134,6 +204,7 @@
           promoterPhone: fd.get("promoterPhone"),
           notes: fd.get("notes")
         });
+
         if (!res.ok) {
           const err = form.querySelector(`[data-err="${res.field}"]`);
           const inp = form.querySelector(`[name="${res.field}"]`);
@@ -141,37 +212,48 @@
           if (err) { err.textContent = res.error; err.hidden = false; }
           return;
         }
+
         const r = res.request;
-        const summary = [
-          `PRE-REGISTRO DE ACTIVACIÓN / DEGUSTACIÓN`,
-          `• Sucursal: ${r.storeName}`,
-          `• Fecha: ${r.activityDate}`,
-          `• Horario: ${r.scheduleText}`,
-          `• Marca: ${r.brandName}`,
-          `• Supervisor: ${r.supervisorName} (${r.supervisorPhone})`,
-          `• Promotor: ${r.promoterName} (${r.promoterPhone})`,
-          r.notes ? `• Notas: ${r.notes}` : null
-        ].filter(Boolean).join("\n");
+        const d = res.dispatch;
+
+        const waButtonHtml = d.hasValidWa
+          ? `<a href="${E.safeUrl(d.waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="border-radius:6px">Enviar por WhatsApp a ${E.esc(r.storeName)} ↗</a>`
+          : `<span style="font-size:13px;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;padding:8px 12px;border-radius:6px;font-weight:600">WhatsApp de gerencia aún no asignado para esta sede — usa el envío por correo o copia el comprobante.</span>`;
+
+        const mailButtonHtml = d.hasValidEmail
+          ? `<a href="${E.esc(d.mailtoUrl)}" class="btn-editorial" id="mailto-act-btn">Enviar por Correo (${E.esc(d.email)}) ✉</a>`
+          : "";
 
         form.hidden = true;
         out.hidden = false;
         out.innerHTML = `
-          <div class="routing-box" style="margin-bottom:12px">
-            <strong>Pre-registro guardado correctamente</strong>
-            <p>La solicitud ya figura en el Panel de Coordinación de <strong>${E.esc(r.storeName)}</strong>.</p>
+          <div class="act-dest-box" style="margin-bottom:16px;border-left-color:#1B6B24">
+            <strong>Solicitud registrada · Lista para despachar a ${E.esc(r.storeName)}</strong>
+            <span>Elige abajo si deseas enviarla por Correo Electrónico o WhatsApp directamente al equipo de mercadeo de la sede. También quedó guardada en su bandeja interna de gerencia.</span>
           </div>
-          <div class="ticket-pre" id="act-summary-pre">${E.esc(summary)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-            <button type="button" id="copy-act-btn" class="btn btn-primary">Copiar comprobante</button>
-            <a href="./index.html" class="btn btn-outline">Volver al catálogo</a>
+          <div class="ticket-pre" id="act-summary-pre">${E.esc(d.text)}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center">
+            ${mailButtonHtml}
+            ${waButtonHtml}
+            <button type="button" id="copy-act-btn" class="btn-editorial-outline">Copiar comprobante</button>
+            <button type="button" id="new-act-btn" class="btn-editorial-outline">Nueva solicitud</button>
           </div>
         `;
-        document.getElementById("copy-act-btn").addEventListener("click", ev => {
+
+        document.getElementById("copy-act-btn")?.addEventListener("click", ev => {
           if (navigator.clipboard) {
-            navigator.clipboard.writeText(summary).then(() => { ev.target.textContent = "✓ Copiado"; }).catch(() => {});
+            navigator.clipboard.writeText(d.text).then(() => { ev.target.textContent = "✓ Comprobante copiado"; }).catch(() => {});
           }
         });
+        document.getElementById("new-act-btn")?.addEventListener("click", () => {
+          form.reset();
+          document.querySelectorAll(".act-store-option").forEach(l => l.classList.remove("is-selected"));
+          out.hidden = true;
+          form.hidden = false;
+        });
       });
+
+      E.initDb().then(loaded => { db = loaded; });
     })();
   </script>
 </body>
