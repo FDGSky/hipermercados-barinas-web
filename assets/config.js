@@ -138,8 +138,8 @@ window.HIPER_CONFIG = {
         {
           heading: "Bebidas y Ofertas",
           links: [
-            { label: "Rockstar Energy 355 ml", href: "./buscar.html?q=Rockstar" },
-            { label: "Flyer Víveres 20% OFF", href: "./buscar.html?promo=viveres" }
+            { label: "Rockstar Verde 355 ml", href: "./buscar.html?q=Rockstar" },
+            { label: "Ofertas en Víveres 20%", href: "./buscar.html?promo=viveres" }
           ]
         }
       ]
@@ -199,7 +199,7 @@ window.HIPER_CONFIG = {
           heading: "Helados y Postres",
           links: [
             { label: "Helado EFE Napolitano", href: "./buscar.html?q=EFE" },
-            { label: "Flyer Helados y Fríos 20%", href: "./buscar.html?promo=lacteos" }
+            { label: "Ofertas Helados y Fríos 20%", href: "./buscar.html?promo=lacteos" }
           ]
         },
         {
@@ -222,16 +222,16 @@ window.HIPER_CONFIG = {
             { label: "Crema Dental 3D White", href: "./buscar.html?q=3D+White" },
             { label: "Cepillo Dental Oral-B", href: "./buscar.html?q=Cepillo" },
             { label: "Hilo Dental Essential 50 m", href: "./buscar.html?q=Hilo+Dental" },
-            { label: "Flyer Bucal 20% OFF", href: "./buscar.html?promo=bucal" }
+            { label: "Ofertas Bucal 20% OFF", href: "./buscar.html?promo=bucal" }
           ]
         },
         {
-          heading: "Cuidado Femenino",
+          heading: "Cuidado Femenino · Always",
           links: [
-            { label: "Toallas Always Ultra Suave", href: "./buscar.html?q=Always" },
-            { label: "Protectores Diarios", href: "./buscar.html?q=Protectores" },
-            { label: "Tampax Pearl Regular", href: "./buscar.html?q=Tampax" },
-            { label: "Flyer Femenino 20% OFF", href: "./buscar.html?promo=femenino" }
+            { label: "Toallas Always Ultra Suave Día", href: "./buscar.html?q=Always+Ultra" },
+            { label: "Toallas Always Nocturna Seda-Sec", href: "./buscar.html?q=Always+Nocturna" },
+            { label: "Protectores Diarios Always", href: "./buscar.html?q=Protectores" },
+            { label: "Ofertas Femenino 20% OFF", href: "./buscar.html?promo=femenino" }
           ]
         },
         {
@@ -239,7 +239,7 @@ window.HIPER_CONFIG = {
           links: [
             { label: "Pantene Restauración 400 ml", href: "./buscar.html?q=Pantene" },
             { label: "Herbal Essences 400 ml", href: "./buscar.html?q=Herbal+Essences" },
-            { label: "Flyer Cabello 20% OFF", href: "./buscar.html?promo=cabello" }
+            { label: "Ofertas Cabello 20% OFF", href: "./buscar.html?promo=cabello" }
           ]
         }
       ]
@@ -260,7 +260,7 @@ window.HIPER_CONFIG = {
         {
           heading: "Ofertas Especiales",
           links: [
-            { label: "Flyer Mascotas 20% OFF", href: "./buscar.html?promo=mascotas" },
+            { label: "Ofertas Mascotas 20% OFF", href: "./buscar.html?promo=mascotas" },
             { label: "Todas las Ofertas 20%", href: "./buscar.html?promo=all" }
           ]
         }
@@ -272,10 +272,9 @@ window.HIPER_CONFIG = {
   PROMO_BANNERS: [
     {
       id: "bn-viveres",
-      eyebrow: "HASTA 20% OFF · VÍVERES",
-      title: "Pastas Primor, Mayonesa Mavesa y Rockstar al mejor precio de Barinas",
+      title: "Pastas Primor, Mayonesa Mavesa y Rockstar Verde al mejor precio de Barinas",
       desc: "Descuentos vigentes en nuestras 3 sedes con despacho desde la más cercana y precios a tasa BCV oficial.",
-      cta: "Ver productos del flyer →",
+      cta: "Ver ofertas de víveres →",
       href: "./buscar.html?promo=viveres",
       theme: "linear-gradient(120deg, #134E1A 0%, #1F7A29 60%, #165B20 100%)",
       images: [
@@ -286,7 +285,6 @@ window.HIPER_CONFIG = {
     },
     {
       id: "bn-mascotas",
-      eyebrow: "20% OFF · MASCOTAS",
       title: "Dogourmet 1 kg, 4 kg y sacos de 18 kg disponibles hoy",
       desc: "Pollo a la Brasa y Carne a la Parrilla con inventario verificado en El Placer, Fresh Market y Mega Market.",
       cta: "Ver ofertas Dogourmet →",
@@ -300,10 +298,9 @@ window.HIPER_CONFIG = {
     },
     {
       id: "bn-frios",
-      eyebrow: "20% OFF · HELADOS Y FRÍOS",
       title: "Helado EFE Napolitano y Rikesa Cheddar en oferta esta semana",
       desc: "Llévate tus favoritos para compartir en casa con retiro en tienda o delivery rápido en Barinas.",
-      cta: "Explorar fríos 20% OFF →",
+      cta: "Ver ofertas en fríos →",
       href: "./buscar.html?promo=lacteos",
       theme: "linear-gradient(120deg, #9A3412 0%, #EA580C 60%, #C2410C 100%)",
       images: [
@@ -314,8 +311,7 @@ window.HIPER_CONFIG = {
     },
     {
       id: "bn-personal",
-      eyebrow: "20% OFF · CUIDADO PERSONAL",
-      title: "Oral-B, Always, Tampax, Pantene y Herbal Essences con descuento",
+      title: "Oral-B, Always, Pantene y Herbal Essences con hasta 20% de descuento",
       desc: "Las marcas originales que prefieres con stock real por sucursal y pago en cuotas con Cashea.",
       cta: "Ver cuidado personal →",
       href: "./buscar.html?promo=all",
@@ -332,10 +328,10 @@ window.HIPER_CONFIG = {
   CONTEST_BANNERS: [
     {
       id: "con-carro-moto",
-      badge: "CONCURSO ACTIVO · VEHÍCULOS 0 KM",
       title: "¡Gana un Carro o una Moto 0 KM en Barinas!",
       desc: "Haz tu mercado desde $50 en cualquiera de nuestras 3 sedes, incluye 4 productos de las marcas patrocinantes oficiales (Plumrose, Magna, Masía, Agrolaz, Kaly, Caricias, La Pampa, Frutys, Omega, Alive) y deposita tu cupón.",
       image: "./assets/tiktok/clip_1.webp",
+      isSquareFlyer: false,
       ctaLabel: "Ver video oficial en TikTok ↗",
       href: "https://www.tiktok.com/@hipermercadoelplacer/video/7696154399197924629",
       external: true,
@@ -343,10 +339,10 @@ window.HIPER_CONFIG = {
     },
     {
       id: "con-30-dic",
-      badge: "GRAN SORTEO 30 DE DICIEMBRE",
       title: "¡Renueva tu casa! 2 Motos 0 KM, electrodomésticos y 20 mercados de $100",
-      desc: "Premiamos tu fidelidad con 2 motos 0 km, 2 Smart TV, 2 cocinas, 2 neveras, 2 freidoras de aire, 2 licuadoras, 2 aires acondicionados y 20 mercados de $100.",
+      desc: "Premiamos tu fidelidad este 30 de diciembre con 2 motos 0 km, 2 Smart TV, 2 cocinas, 2 neveras, 2 freidoras de aire, 2 licuadoras, 2 aires acondicionados y 20 mercados de $100.",
       image: "./assets/tiktok/clip_2.webp",
+      isSquareFlyer: false,
       ctaLabel: "Ver video del sorteo 30 Dic ↗",
       href: "https://www.tiktok.com/@hipermercadoelplacer/video/7709199609217699090",
       external: true,
@@ -354,10 +350,11 @@ window.HIPER_CONFIG = {
     },
     {
       id: "con-primor",
-      badge: "ALIANZA PASTAS PRIMOR",
-      title: "Gran Rifa con Pastas Primor · Participa por una Moto 0 KM",
-      desc: "Por cada 2 paquetes de Pasta Primor que incluyas en tu compra en El Placer, Fresh Market o Mega Market obtienes tu cupón para participar.",
+      title: "En la cocina también se gana · Participa por un Kit Cocinero Primor",
+      desc: "Participa por un Sartén Wok + Delantal oficial de Pastas Primor comprando tus pastas favoritas en El Placer, Fresh Market o Mega Market.",
       image: "./assets/promos/sorteo-primor.webp",
+      isSquareFlyer: true,
+      flyerBg: "#002A66",
       ctaLabel: "Ver publicación en Instagram ↗",
       href: "https://www.instagram.com/hipermercadoelplacer/",
       secondaryLabel: "Buscar Pastas Primor →",
@@ -375,12 +372,12 @@ window.HIPER_CONFIG = {
     "Always": "./assets/brands/always.webp"
   },
 
-  // === FLYERS REALES DE OFERTAS (AL HACER CLIC ABREN EL BUSCADOR SOLO CON ESOS PRODUCTOS) ===
+  // === OFERTAS POR CATEGORÍA (AL HACER CLIC ABREN EL BUSCADOR SOLO CON ESOS PRODUCTOS) ===
   FLYERS: [
     {
       key: "viveres",
       title: "Víveres y Pastas Primor",
-      subtitle: "Pastas 1 kg, Mavesa y Rockstar hasta 20% OFF",
+      subtitle: "Pastas 1 kg, Mavesa y Rockstar Verde hasta 20% OFF",
       badge: "20% OFF",
       accent: "#1B6B24",
       image: "./assets/flyers/flyer_viveres.webp",
@@ -389,7 +386,7 @@ window.HIPER_CONFIG = {
     {
       key: "lacteos",
       title: "Helados EFE, Rikesa y Fríos",
-      subtitle: "EFE Napolitano, Rikesa 200 g y Mayonesa Mavesa",
+      subtitle: "EFE Napolitano, Rikesa 200 g, Mavesa y Rockstar Verde",
       badge: "20% OFF",
       accent: "#EA580C",
       image: "./assets/flyers/flyer_lacteos.webp",
@@ -416,11 +413,11 @@ window.HIPER_CONFIG = {
     {
       key: "femenino",
       title: "Cuidado Femenino · Always",
-      subtitle: "Toallas Ultra Suave, protectores diarios y Tampax",
+      subtitle: "Toallas Ultra Suave Día, Nocturna Seda-Sec y protectores",
       badge: "20% OFF",
       accent: "#BE185D",
       image: "./assets/flyers/flyer_femenino.webp",
-      productIds: ["p-always-dia-10", "p-always-protectores-80", "p-tampax-pearl-18"]
+      productIds: ["p-always-dia-10", "p-always-protectores-80", "p-always-nocturna-8"]
     },
     {
       key: "cabello",
@@ -433,7 +430,7 @@ window.HIPER_CONFIG = {
     }
   ],
 
-  // === TENDENCIAS EN LA BARRA DE BÚSQUEDA (ESTILO WALMART) ===
+  // === SUGERENCIAS INTERNAS DEL DROPDOWN DEL BUSCADOR ===
   TRENDING_SEARCHES: [
     { label: "Pasta Primor", query: "Pasta Primor" },
     { label: "Comida para perro", query: "comida para perro" },
@@ -442,7 +439,7 @@ window.HIPER_CONFIG = {
     { label: "Crema dental Oral-B", query: "Oral-B" },
     { label: "Shampoo Pantene", query: "shampoo" },
     { label: "Toallas Always", query: "Always" },
-    { label: "Rockstar Energy", query: "Rockstar" },
+    { label: "Rockstar Verde", query: "Rockstar" },
     { label: "Queso y charcutería", query: "queso" },
     { label: "Ofertas 20%", promo: "all" }
   ]

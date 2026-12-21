@@ -330,7 +330,8 @@
                   </button>`
                 )
                 .join("")}
-              <a href="./buscar.html?promo=all" class="mm-link is-promo">Ofertas 20%</a>
+              <a href="./buscar.html?promo=all" class="mm-link is-promo">Ofertas</a>
+              <a href="${isHome ? "#nuevos" : "./buscar.html?nuevo=1"}" class="mm-link">Nuevos</a>
               <a href="${isHome ? "#concursos" : "./index.html#concursos"}" class="mm-link">Concursos</a>
               <a href="./activaciones.html" class="mm-link">Promotores</a>
             </div>
@@ -379,10 +380,10 @@
               <h3 class="footer-h">Explorar</h3>
               <ul class="footer-list">
                 <li><a href="./buscar.html">Buscador de productos</a></li>
-                <li><a href="./buscar.html?promo=all">Todas las ofertas 20%</a></li>
-                <li><a href="./index.html#flyers">Flyers promocionales</a></li>
+                <li><a href="./index.html#ofertas">Ofertas</a></li>
+                <li><a href="./buscar.html?nuevo=1">Productos nuevos</a></li>
                 <li><a href="./index.html#concursos">Concursos activos</a></li>
-                <li><a href="./activaciones.html">Activaciones y Degustaciones</a></li>
+                <li><a href="./activaciones.html">Activaciones y ofrecer productos</a></li>
               </ul>
             </div>
             <div>
@@ -653,7 +654,7 @@
         })
         .join("");
       dd.innerHTML = `
-        <p class="sd-label">Tendencias en Barinas</p>
+        <p class="sd-label">Búsquedas sugeridas</p>
         <div class="sd-trending">${chips}</div>
       `;
       dd.hidden = false;

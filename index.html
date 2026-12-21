@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>El Placer · Fresh Market · Mega Market — Pedidos y Ofertas en Barinas</title>
-  <meta name="description" content="Los 3 hipermercados aliados de Barinas en una sola web: Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market. Mapa de sedes, ofertas en flyers, buscador predictivo, tasa BCV oficial en vivo y concursos." />
+  <meta name="description" content="Los 3 hipermercados aliados de Barinas en una sola web: Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market. Ofertas, productos nuevos, buscador con inventario en vivo, tasa BCV oficial y concursos." />
   <link rel="canonical" href="https://fdgsky.github.io/hipermercados-barinas-web/" />
   <link rel="icon" href="./assets/logos/fresh-market.webp" type="image/webp" />
   <meta name="theme-color" content="#134E1A" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_VE" />
   <meta property="og:title" content="El Placer · Fresh Market · Mega Market — Barinas" />
-  <meta property="og:description" content="Tres hipermercados, toda Barinas conectada. Flyers 20% OFF, buscador predictivo con inventario real por sede y concursos activos." />
+  <meta property="og:description" content="Tus 3 hipermercados en Barinas. Ofertas 20% OFF, productos nuevos, inventario real por sede y concursos activos." />
   <meta property="og:url" content="https://fdgsky.github.io/hipermercados-barinas-web/" />
   <meta property="og:image" content="https://fdgsky.github.io/hipermercados-barinas-web/og-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <link rel="stylesheet" href="./assets/app.css?v=20261221a" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261221b" />
 </head>
 <body>
   <a href="#banners" class="skip-link">Saltar a las promociones destacadas</a>
@@ -31,16 +31,8 @@
   <!-- SHARED VIBRANT HEADER + FARMATODO-STYLE MEGA-MENU (ZERO ADMIN LINKS) -->
   <div id="site-header-mount"></div>
 
-  <!-- WALMART-STYLE TRENDING SEARCHES BAR -->
-  <section class="trending-strip" aria-label="Búsquedas en tendencia en Barinas">
-    <div class="wrap">
-      <p class="trending-strip-head">Tendencias en Barinas</p>
-      <div id="home-trending-row" class="trending-scroll"></div>
-    </div>
-  </section>
-
   <main>
-    <!-- 1. FULL-WIDTH PANORAMIC HD BARINAS MAP HERO (EXACT 3 STORE LOGO DOTS + UNOBSTRUCTED CENTER PHRASE) -->
+    <!-- 1. FULL-WIDTH PANORAMIC HD BARINAS MAP HERO -->
     <section id="mapa-barinas" class="map-hero" aria-label="Mapa de las 3 sedes aliadas en Barinas">
       <div class="map-hero-viewport">
         <div class="map-hero-stage">
@@ -62,12 +54,12 @@
         <p>El Placer · Fresh Market · Mega Market · Inventario en vivo y tasa BCV oficial.</p>
         <div class="map-hero-actions">
           <a href="./buscar.html" class="btn btn-orange">Buscar productos →</a>
-          <a href="#flyers" class="btn btn-hero-ghost">Ver flyers 20% OFF</a>
+          <a href="#ofertas" class="btn btn-hero-ghost">Ver ofertas</a>
         </div>
       </div>
     </section>
 
-    <!-- 2. AUTO-MOVING PROMOTIONAL BANNERS CAROUSEL (REAL PACKAGING PHOTOS) -->
+    <!-- 2. AUTO-MOVING PROMOTIONAL BANNERS CAROUSEL -->
     <section id="banners" class="promo-carousel-sec" aria-label="Banners promocionales destacados">
       <div class="wrap">
         <div class="carousel-shell" id="promo-carousel" role="region" aria-roledescription="carrusel" aria-label="Promociones de la semana">
@@ -79,13 +71,13 @@
       </div>
     </section>
 
-    <!-- 3. REAL PROMO FLYERS (CLICKING ANY FLYER OPENS BUSCAR.HTML WITH ONLY THOSE PRODUCTS) -->
-    <section id="flyers" class="sec sec-warm">
+    <!-- 3. OFERTAS (UNCROPPED 1:1 CARDS OPENING ONLY THOSE PRODUCTS IN BUSCAR.HTML) -->
+    <section id="ofertas" class="sec sec-warm">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <h2 class="sec-title">Ofertas en Flyers · Hasta 20% OFF</h2>
-            <p class="sec-sub">Toca cualquier flyer promocional para abrir en el buscador únicamente los productos de esa oferta.</p>
+            <h2 class="sec-title">Ofertas</h2>
+            <p class="sec-sub">Selecciona una categoría en oferta para ver en el buscador únicamente los productos con descuento.</p>
           </div>
           <a href="./buscar.html?promo=all" class="btn btn-primary btn-sm">Ver todas las ofertas →</a>
         </div>
@@ -93,7 +85,23 @@
       </div>
     </section>
 
-    <!-- 4. CONTESTS: ROTATING CONTEST BANNERS + OFFICIAL TIKTOK CONTEST VIDEOS ONLY -->
+    <!-- 4. PRODUCTOS NUEVOS BANNER & SHOWCASE -->
+    <section id="nuevos" class="sec" aria-label="Productos nuevos en Barinas">
+      <div class="wrap">
+        <div class="new-products-band">
+          <div class="new-products-head">
+            <div>
+              <h2>Productos Nuevos</h2>
+              <p>Lo recién llegado a los pasillos de El Placer, Fresh Market y Mega Market.</p>
+            </div>
+            <a href="./buscar.html?nuevo=1" class="btn btn-orange btn-sm">Ver productos nuevos →</a>
+          </div>
+          <div id="new-products-grid" class="new-products-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONTESTS: ROTATING CONTEST BANNERS + OFFICIAL TIKTOK CONTEST VIDEOS ONLY -->
     <section id="concursos" class="sec sec-cool">
       <div class="wrap">
         <div class="sec-head">
@@ -131,27 +139,22 @@
       </div>
     </section>
 
-    <!-- 5. ANTI-AI EDITORIAL ACTIVATIONS & TASTINGS BAND -->
+    <!-- 6. ACTIVACIONES, DEGUSTACIONES Y OFRECER PRODUCTO (CLEAN, ZERO EYEBROW LABELS) -->
     <section id="promotores" class="sec">
       <div class="wrap">
         <div class="activations-band">
           <div class="activations-copy">
-            <p class="activations-kicker">Coordinación comercial en piso de venta</p>
-            <h2>Activaciones y degustaciones para marcas en Barinas</h2>
+            <h2>Activaciones, degustaciones y nuevos productos</h2>
             <p>
-              Registra tu fecha, horario y equipo de promoción para El Placer, Fresh Market o Mega Market. Cada solicitud genera el envío directo a la gerencia de la sede elegida por WhatsApp y correo electrónico.
+              Coordina una demostración o degustación en piso de venta, o presenta un producto nuevo que quieras ofrecer en El Placer, Fresh Market y Mega Market. Tu solicitud se envía directo a gerencia.
             </p>
-            <div class="activations-meta-list">
-              <span>Envío por WhatsApp a Gerencia</span>
-              <span>Respaldo por Correo</span>
-              <span>3 Sedes en Barinas</span>
-            </div>
             <div class="activations-cta-row">
-              <a href="./activaciones.html" class="btn-editorial">Registrar activación en tienda →</a>
+              <a href="./activaciones.html?tipo=activacion" class="btn-editorial">Solicitar activación o degustación →</a>
+              <a href="./activaciones.html?tipo=producto" class="btn-editorial-outline">Ofrecer un producto →</a>
             </div>
           </div>
           <div class="activations-img">
-            <img src="./assets/promos/degustacion-banner.webp" width="600" height="360" alt="Activaciones comerciales y degustaciones en los hipermercados aliados de Barinas" loading="lazy" />
+            <img src="./assets/promos/degustacion-banner.webp" width="600" height="360" alt="Activaciones, degustaciones y propuestas de productos en Barinas" loading="lazy" />
           </div>
         </div>
       </div>
@@ -196,9 +199,9 @@
   </script>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="./assets/config.js?v=20261221a"></script>
-  <script src="./assets/store-engine.js?v=20261221a"></script>
-  <script src="./assets/shared-ui.js?v=20261221a"></script>
-  <script src="./assets/home.js?v=20261221a"></script>
+  <script src="./assets/config.js?v=20261221b"></script>
+  <script src="./assets/store-engine.js?v=20261221b"></script>
+  <script src="./assets/shared-ui.js?v=20261221b"></script>
+  <script src="./assets/home.js?v=20261221b"></script>
 </body>
 </html>

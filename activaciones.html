@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Activaciones y Degustaciones en Tienda — El Placer · Fresh Market · Mega Market</title>
-  <meta name="description" content="Registro de activaciones comerciales y degustaciones para marcas y promotores en Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market en Barinas." />
+  <title>Activaciones, Degustaciones y Ofrecer Productos — El Placer · Fresh Market · Mega Market</title>
+  <meta name="description" content="Coordina activaciones comerciales, degustaciones en tienda o presenta tus productos para distribución en Hipermercado El Placer, Hipermercado Fresh Market e Inversiones Mega Market (Barinas)." />
   <link rel="icon" href="./assets/logos/fresh-market.webp" type="image/webp" />
   <meta name="theme-color" content="#134E1A" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/app.css?v=20261221a" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261221b" />
 </head>
 <body class="act-page-bg">
   <header class="site-header">
@@ -31,18 +31,31 @@
 
   <main class="sec">
     <div class="wrap act-layout">
-      <!-- MAIN EDITORIAL REQUEST SHEET -->
+      <!-- MAIN EDITORIAL SHEET -->
       <section class="act-sheet" aria-labelledby="act-main-title">
         <div class="act-sheet-head">
-          <p class="activations-kicker" style="margin-bottom:6px">Mercadeo y Trade Marketing · Barinas</p>
-          <h1 id="act-main-title">Solicitud de Activación o Degustación</h1>
-          <p>Completa los datos de tu marca, fecha y equipo de promoción. Al enviar, generamos el despacho directo hacia el <strong>correo de mercadeo</strong> y el <strong>WhatsApp de gerencia</strong> de la sucursal elegida.</p>
+          <h1 id="act-main-title">Activaciones y Ofrecer Productos</h1>
+          <p id="act-main-sub">Elige si deseas coordinar una demostración o degustación en tienda, o presentar un producto nuevo para nuestras sedes en Barinas.</p>
+        </div>
+
+        <!-- 2-MODE SELECTOR: ACTIVACIÓN / DEGUSTACIÓN vs OFRECER PRODUCTO -->
+        <div class="act-mode-tabs" role="tablist" aria-label="Tipo de solicitud">
+          <button type="button" class="act-mode-tab" data-req-type="activacion" role="tab" aria-selected="true">
+            <strong>Activación o Degustación</strong>
+            <span>Reserva fecha y horario para promotores en tienda</span>
+          </button>
+          <button type="button" class="act-mode-tab" data-req-type="producto" role="tab" aria-selected="false">
+            <strong>Ofrecer un Producto</strong>
+            <span>Presenta tu marca o catálogo al área de compras</span>
+          </button>
         </div>
 
         <form id="activation-form" novalidate style="display:flex;flex-direction:column;gap:20px">
+          <input type="hidden" name="requestType" id="req-type-input" value="activacion" />
+
           <div>
-            <span class="act-step-label">1. Selecciona la sucursal destino *</span>
-            <div class="act-store-grid" id="act-store-grid" role="radiogroup" aria-label="Sucursal donde realizarás la activación">
+            <span class="act-step-label">1. Sucursal destino *</span>
+            <div class="act-store-grid" id="act-store-grid" role="radiogroup" aria-label="Sucursal destino">
               <label class="act-store-option" style="--opt-accent:#EA580C">
                 <input type="radio" name="storeSlug" value="el-placer" required />
                 <img src="./assets/logos/el-placer.webp" alt="Hipermercado El Placer" />
@@ -62,66 +75,136 @@
                 <span>Av. Cuatricentenaria</span>
               </label>
             </div>
+            <label id="opt-all-stores-wrap" class="act-store-option" style="--opt-accent:#141714;margin-top:10px;flex-direction:row;align-items:center;gap:12px" hidden>
+              <input type="radio" name="storeSlug" value="todas" style="position:static;margin:0" />
+              <div>
+                <strong>Ofrecer en las 3 sedes de Barinas</strong>
+                <span style="display:block">Envía tu propuesta comercial a El Placer, Fresh Market y Mega Market al mismo tiempo</span>
+              </div>
+            </label>
             <p class="field-err" data-err="storeSlug" hidden></p>
           </div>
 
-          <div>
-            <span class="act-step-label">2. Fecha, horario y marca</span>
-            <div class="form-grid">
-              <div class="field">
-                <label for="act-date">Fecha propuesta *</label>
-                <input id="act-date" name="activityDate" class="input-field" type="date" required />
-                <p class="field-err" data-err="activityDate" hidden></p>
+          <!-- FIELDS FOR ACTIVACIÓN / DEGUSTACIÓN -->
+          <div id="fields-activacion" style="display:flex;flex-direction:column;gap:20px">
+            <div>
+              <span class="act-step-label">2. Fecha, horario y marca</span>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="act-date">Fecha propuesta *</label>
+                  <input id="act-date" name="activityDate" class="input-field" type="date" />
+                  <p class="field-err" data-err="activityDate" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="act-sched">Horario de la jornada *</label>
+                  <input id="act-sched" name="scheduleText" class="input-field" type="text" placeholder="Ej. 9:00 a.m. - 5:00 p.m." />
+                  <p class="field-err" data-err="scheduleText" hidden></p>
+                </div>
+                <div class="field span-2">
+                  <label for="act-brand">Marca o distribuidora comercial *</label>
+                  <input id="act-brand" name="brandNameAct" class="input-field" type="text" placeholder="Ej. Alimentos Polar / Pastas Primor / Plumrose" />
+                  <p class="field-err" data-err="brandName" hidden></p>
+                </div>
               </div>
-              <div class="field">
-                <label for="act-sched">Horario de la jornada *</label>
-                <input id="act-sched" name="scheduleText" class="input-field" type="text" required placeholder="Ej. 9:00 a.m. - 5:00 p.m." />
-                <p class="field-err" data-err="scheduleText" hidden></p>
-              </div>
-              <div class="field span-2">
-                <label for="act-brand">Marca o distribuidora comercial *</label>
-                <input id="act-brand" name="brandName" class="input-field" type="text" required placeholder="Ej. Alimentos Polar / Pastas Primor / Plumrose" />
-                <p class="field-err" data-err="brandName" hidden></p>
+            </div>
+
+            <div>
+              <span class="act-step-label">3. Responsables en piso de venta</span>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="act-sup">Nombre del supervisor *</label>
+                  <input id="act-sup" name="supervisorNameAct" class="input-field" type="text" placeholder="Ej. Luis Rodríguez" />
+                  <p class="field-err" data-err="supervisorName" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="act-sup-tel">Teléfono del supervisor *</label>
+                  <input id="act-sup-tel" name="supervisorPhoneAct" class="input-field" type="tel" inputmode="tel" placeholder="Ej. 0414-1234567" />
+                  <p class="field-err" data-err="supervisorPhone" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="act-pro">Nombre del promotor *</label>
+                  <input id="act-pro" name="promoterName" class="input-field" type="text" placeholder="Ej. Andrea Gómez" />
+                  <p class="field-err" data-err="promoterName" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="act-pro-tel">Teléfono del promotor *</label>
+                  <input id="act-pro-tel" name="promoterPhone" class="input-field" type="tel" inputmode="tel" placeholder="Ej. 0412-9876543" />
+                  <p class="field-err" data-err="promoterPhone" hidden></p>
+                </div>
+                <div class="field span-2">
+                  <label for="act-notes">Requerimientos de montaje o degustación (opcional)</label>
+                  <textarea id="act-notes" name="notesAct" class="textarea-field" placeholder="Ej. Stand 1×1 m, toma de corriente 110V, exhibidor refrigerado, degustación de producto..."></textarea>
+                </div>
               </div>
             </div>
           </div>
 
-          <div>
-            <span class="act-step-label">3. Responsables en piso de venta</span>
-            <div class="form-grid">
-              <div class="field">
-                <label for="act-sup">Nombre del supervisor *</label>
-                <input id="act-sup" name="supervisorName" class="input-field" type="text" required placeholder="Ej. Luis Rodríguez" />
-                <p class="field-err" data-err="supervisorName" hidden></p>
+          <!-- FIELDS FOR OFRECER PRODUCTO (PROVEEDORES) -->
+          <div id="fields-producto" style="display:flex;flex-direction:column;gap:20px" hidden>
+            <div>
+              <span class="act-step-label">2. Datos del producto y tu empresa</span>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="prd-brand">Empresa, distribuidora o marca *</label>
+                  <input id="prd-brand" name="brandNamePrd" class="input-field" type="text" placeholder="Ej. Distribuidora Llanera C.A." />
+                  <p class="field-err" data-err="brandName" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="prd-cat">Categoría principal</label>
+                  <select id="prd-cat" name="productCategory" class="select-field">
+                    <option value="Víveres y Bebidas">Víveres y Bebidas</option>
+                    <option value="Carnicería y Charcutería">Carnicería y Charcutería</option>
+                    <option value="Lácteos y Fríos">Lácteos y Fríos</option>
+                    <option value="Frutas y Verduras">Frutas y Verduras</option>
+                    <option value="Cuidado Personal y Hogar">Cuidado Personal y Hogar</option>
+                    <option value="Mascotas">Mascotas</option>
+                    <option value="Otra categoría">Otra categoría</option>
+                  </select>
+                </div>
+                <div class="field span-2">
+                  <label for="prd-name">Producto(s) que deseas ofrecer *</label>
+                  <input id="prd-name" name="productName" class="input-field" type="text" placeholder="Ej. Queso artesanal, línea de salsas, café tostado, galletas..." />
+                  <p class="field-err" data-err="productName" hidden></p>
+                </div>
+                <div class="field span-2">
+                  <label for="prd-price">Presentación, empaque y precio referencial (opcional)</label>
+                  <input id="prd-price" name="presentationPrice" class="input-field" type="text" placeholder="Ej. Bulto de 12 × 500 g · Ref. $2.10 c/u al mayor" />
+                </div>
               </div>
-              <div class="field">
-                <label for="act-sup-tel">Teléfono del supervisor *</label>
-                <input id="act-sup-tel" name="supervisorPhone" class="input-field" type="tel" inputmode="tel" required placeholder="Ej. 0414-1234567" />
-                <p class="field-err" data-err="supervisorPhone" hidden></p>
-              </div>
-              <div class="field">
-                <label for="act-pro">Nombre del promotor *</label>
-                <input id="act-pro" name="promoterName" class="input-field" type="text" required placeholder="Ej. Andrea Gómez" />
-                <p class="field-err" data-err="promoterName" hidden></p>
-              </div>
-              <div class="field">
-                <label for="act-pro-tel">Teléfono del promotor *</label>
-                <input id="act-pro-tel" name="promoterPhone" class="input-field" type="tel" inputmode="tel" required placeholder="Ej. 0412-9876543" />
-                <p class="field-err" data-err="promoterPhone" hidden></p>
-              </div>
-              <div class="field span-2">
-                <label for="act-notes">Requerimientos de montaje o degustación (opcional)</label>
-                <textarea id="act-notes" name="notes" class="textarea-field" placeholder="Ej. Stand 1×1 m, toma de corriente 110V, exhibidor refrigerado, degustación de producto..."></textarea>
+            </div>
+
+            <div>
+              <span class="act-step-label">3. Datos del representante comercial</span>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="prd-rep">Nombre del representante *</label>
+                  <input id="prd-rep" name="supervisorNamePrd" class="input-field" type="text" placeholder="Ej. José Mendoza" />
+                  <p class="field-err" data-err="supervisorName" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="prd-tel">Teléfono / WhatsApp *</label>
+                  <input id="prd-tel" name="supervisorPhonePrd" class="input-field" type="tel" inputmode="tel" placeholder="Ej. 0414-1234567" />
+                  <p class="field-err" data-err="supervisorPhone" hidden></p>
+                </div>
+                <div class="field span-2">
+                  <label for="prd-email">Correo electrónico (opcional)</label>
+                  <input id="prd-email" name="contactEmail" class="input-field" type="email" placeholder="ventas@tuempresa.com" />
+                  <p class="field-err" data-err="contactEmail" hidden></p>
+                </div>
+                <div class="field span-2">
+                  <label for="prd-notes">Condiciones de despacho, permisos o notas (opcional)</label>
+                  <textarea id="prd-notes" name="notesPrd" class="textarea-field" placeholder="Ej. Registro sanitario vigente, despacho semanal en Barinas, muestras disponibles para evaluación..."></textarea>
+                </div>
               </div>
             </div>
           </div>
 
           <p style="margin:0;font-size:12.5px;color:#4B5563;line-height:1.5">
-            Por privacidad, no solicitamos números de cédula ni fotografías de documentos por web; la identificación se presenta directamente en recepción al llegar a la sede.
+            Por privacidad, no solicitamos números de cédula ni fotografías de documentos por formulario web.
           </p>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button type="submit" class="btn-editorial">Registrar y preparar envío a Gerencia →</button>
+            <button type="submit" id="act-submit-btn" class="btn-editorial">Registrar y preparar envío a Gerencia →</button>
             <a href="./index.html" class="btn-editorial-outline">Cancelar</a>
           </div>
         </form>
@@ -129,48 +212,101 @@
         <div id="activation-result" hidden></div>
       </section>
 
-      <!-- SIDEBAR: EXPLICIT DATA DESTINATION & RECEIPT RULES -->
+      <!-- SIDEBAR: EXPLICIT DATA DESTINATION & RULES -->
       <aside class="act-aside-card" aria-label="A dónde se envía la solicitud">
         <h2>¿A dónde llegan estos datos?</h2>
         <p style="margin:0;font-size:14px;color:#374151;line-height:1.55">
-          Cada solicitud se registra en el historial interno de gerencia de la sede elegida y te entrega los botones listos para enviarla al instante por <strong>correo electrónico</strong> y <strong>WhatsApp</strong> sin escribir de nuevo.
+          Cada solicitud se guarda en el historial interno de gerencia y te muestra los botones listos para enviarla directo por <strong>correo electrónico</strong> y <strong>WhatsApp</strong> al equipo de la sede elegida.
         </p>
 
         <div id="act-dest-box" class="act-dest-box">
           <strong>Selecciona una sucursal a la izquierda</strong>
-          <span>Aquí verás el correo de mercadeo y el canal de WhatsApp de la gerencia que recibirá tu solicitud.</span>
+          <span>Aquí verás el correo y el canal de WhatsApp de la gerencia que recibirá tu solicitud.</span>
         </div>
 
         <div style="border-top:1px solid #E5E2DA;padding-top:16px">
-          <strong style="display:block;font-size:13.5px;color:#141714;margin-bottom:8px">Lineamientos de recepción en tienda</strong>
-          <ul class="act-rules-list">
-            <li>Enviar la solicitud con al menos <strong>48 horas</strong> de anticipación a la jornada.</li>
-            <li>Todo promotor debe llegar uniformado, con su identificación vigente y, si manipula alimentos, certificado de salud y manipulación.</li>
-            <li>La ubicación exacta en pasillo es asignada por el supervisor de piso de la sede.</li>
+          <strong style="display:block;font-size:13.5px;color:#141714;margin-bottom:8px">Lineamientos importantes</strong>
+          <ul class="act-rules-list" id="act-rules-list">
+            <li>Para activaciones y degustaciones: enviar con al menos <strong>48 horas</strong> de anticipación.</li>
+            <li>Para nuevos productos: indica presentación, precio referencial y disponibilidad de despacho en Barinas.</li>
+            <li>Todo promotor en piso de venta debe presentar su identificación vigente directamente en recepción.</li>
           </ul>
         </div>
       </aside>
     </div>
   </main>
 
-  <script src="./assets/config.js?v=20261221a"></script>
-  <script src="./assets/store-engine.js?v=20261221a"></script>
+  <script src="./assets/config.js?v=20261221b"></script>
+  <script src="./assets/store-engine.js?v=20261221b"></script>
   <script>
     (function () {
       const E = window.HiperEngine;
       const form = document.getElementById("activation-form");
       const out = document.getElementById("activation-result");
       const destBox = document.getElementById("act-dest-box");
+      const reqTypeInput = document.getElementById("req-type-input");
+      const fieldsAct = document.getElementById("fields-activacion");
+      const fieldsPrd = document.getElementById("fields-producto");
+      const allStoresWrap = document.getElementById("opt-all-stores-wrap");
+      const submitBtn = document.getElementById("act-submit-btn");
       let db = null;
+      let currentMode = "activacion";
+
+      function setMode(mode) {
+        currentMode = mode === "producto" ? "producto" : "activacion";
+        reqTypeInput.value = currentMode;
+        document.querySelectorAll("[data-req-type]").forEach(btn => {
+          btn.setAttribute("aria-selected", String(btn.dataset.reqType === currentMode));
+        });
+        fieldsAct.hidden = currentMode !== "activacion";
+        fieldsPrd.hidden = currentMode !== "producto";
+        allStoresWrap.hidden = currentMode !== "producto";
+        submitBtn.textContent =
+          currentMode === "producto"
+            ? "Registrar propuesta y preparar envío →"
+            : "Registrar y preparar envío a Gerencia →";
+
+        // If switching back to activacion while "todas" was selected, clear radio
+        const checked = form.querySelector('input[name="storeSlug"]:checked');
+        if (currentMode === "activacion" && checked && checked.value === "todas") {
+          checked.checked = false;
+          updateDestinationPreview("");
+        }
+        form.hidden = false;
+        out.hidden = true;
+      }
+
+      document.querySelectorAll("[data-req-type]").forEach(btn => {
+        btn.addEventListener("click", () => setMode(btn.dataset.reqType));
+      });
 
       function updateDestinationPreview(slug) {
         if (!db || !destBox) return;
-        const st = db.stores.find(s => s.slug === slug);
         document.querySelectorAll(".act-store-option").forEach(lbl => {
           const r = lbl.querySelector("input");
           lbl.classList.toggle("is-selected", Boolean(r && r.checked));
         });
-        if (!st) return;
+
+        if (slug === "todas") {
+          const emails = db.stores.map(s => s.activationEmail).filter(Boolean).join(" · ");
+          destBox.style.borderLeftColor = "#141714";
+          destBox.innerHTML = `
+            <strong>Destino activo: Las 3 sedes de Barinas</strong>
+            <div>Correos de Compras / Mercadeo: <strong>${E.esc(emails)}</strong></div>
+            <div style="margin-top:6px;font-size:12px;color:#4B5563">Tu propuesta quedará visible en la bandeja de gerencia de El Placer, Fresh Market y Mega Market.</div>
+          `;
+          return;
+        }
+
+        const st = db.stores.find(s => s.slug === slug);
+        if (!st) {
+          destBox.style.borderLeftColor = "#1B6B24";
+          destBox.innerHTML = `
+            <strong>Selecciona una sucursal a la izquierda</strong>
+            <span>Aquí verás el correo y el canal de WhatsApp de la gerencia que recibirá tu solicitud.</span>
+          `;
+          return;
+        }
         const hasWa = E.sanitizeDigits(st.whatsappE164).length >= 10 && !/^5800000/.test(E.sanitizeDigits(st.whatsappE164));
         destBox.style.borderLeftColor = st.color || "#1B6B24";
         destBox.innerHTML = `
@@ -181,7 +317,7 @@
         `;
       }
 
-      document.getElementById("act-store-grid")?.addEventListener("change", e => {
+      form.addEventListener("change", e => {
         if (e.target.name === "storeSlug") {
           updateDestinationPreview(e.target.value);
         }
@@ -193,21 +329,42 @@
         form.querySelectorAll("[aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
 
         const fd = new FormData(form);
-        const res = await E.submitActivationRequest({
-          storeSlug: fd.get("storeSlug"),
-          activityDate: fd.get("activityDate"),
-          scheduleText: fd.get("scheduleText"),
-          brandName: fd.get("brandName"),
-          supervisorName: fd.get("supervisorName"),
-          supervisorPhone: fd.get("supervisorPhone"),
-          promoterName: fd.get("promoterName"),
-          promoterPhone: fd.get("promoterPhone"),
-          notes: fd.get("notes")
-        });
+        const isProd = currentMode === "producto";
+        const payload = isProd
+          ? {
+              requestType: "producto",
+              storeSlug: fd.get("storeSlug"),
+              brandName: fd.get("brandNamePrd"),
+              productName: fd.get("productName"),
+              productCategory: fd.get("productCategory"),
+              presentationPrice: fd.get("presentationPrice"),
+              supervisorName: fd.get("supervisorNamePrd"),
+              supervisorPhone: fd.get("supervisorPhonePrd"),
+              contactEmail: fd.get("contactEmail"),
+              notes: fd.get("notesPrd")
+            }
+          : {
+              requestType: "activacion",
+              storeSlug: fd.get("storeSlug"),
+              activityDate: fd.get("activityDate"),
+              scheduleText: fd.get("scheduleText"),
+              brandName: fd.get("brandNameAct"),
+              supervisorName: fd.get("supervisorNameAct"),
+              supervisorPhone: fd.get("supervisorPhoneAct"),
+              promoterName: fd.get("promoterName"),
+              promoterPhone: fd.get("promoterPhone"),
+              notes: fd.get("notesAct")
+            };
 
+        const res = await E.submitActivationRequest(payload);
         if (!res.ok) {
-          const err = form.querySelector(`[data-err="${res.field}"]`);
-          const inp = form.querySelector(`[name="${res.field}"]`);
+          const scope = isProd ? fieldsPrd : fieldsAct;
+          const err = (res.field === "storeSlug" ? form : scope).querySelector(`[data-err="${res.field}"]`);
+          const fieldMap = isProd
+            ? { brandName: "brandNamePrd", supervisorName: "supervisorNamePrd", supervisorPhone: "supervisorPhonePrd" }
+            : { brandName: "brandNameAct", supervisorName: "supervisorNameAct", supervisorPhone: "supervisorPhoneAct" };
+          const inpName = fieldMap[res.field] || res.field;
+          const inp = form.querySelector(`[name="${inpName}"]`);
           if (inp) { inp.setAttribute("aria-invalid", "true"); inp.focus(); }
           if (err) { err.textContent = res.error; err.hidden = false; }
           return;
@@ -217,8 +374,8 @@
         const d = res.dispatch;
 
         const waButtonHtml = d.hasValidWa
-          ? `<a href="${E.safeUrl(d.waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="border-radius:6px">Enviar por WhatsApp a ${E.esc(r.storeName)} ↗</a>`
-          : `<span style="font-size:13px;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;padding:8px 12px;border-radius:6px;font-weight:600">WhatsApp de gerencia aún no asignado para esta sede — usa el envío por correo o copia el comprobante.</span>`;
+          ? `<a href="${E.safeUrl(d.waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="border-radius:6px">Enviar por WhatsApp a Gerencia ↗</a>`
+          : `<span style="font-size:13px;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;padding:8px 12px;border-radius:6px;font-weight:600">WhatsApp de gerencia aún no asignado — usa el envío por correo o copia el comprobante.</span>`;
 
         const mailButtonHtml = d.hasValidEmail
           ? `<a href="${E.esc(d.mailtoUrl)}" class="btn-editorial" id="mailto-act-btn">Enviar por Correo (${E.esc(d.email)}) ✉</a>`
@@ -228,8 +385,8 @@
         out.hidden = false;
         out.innerHTML = `
           <div class="act-dest-box" style="margin-bottom:16px;border-left-color:#1B6B24">
-            <strong>Solicitud registrada · Lista para despachar a ${E.esc(r.storeName)}</strong>
-            <span>Elige abajo si deseas enviarla por Correo Electrónico o WhatsApp directamente al equipo de mercadeo de la sede. También quedó guardada en su bandeja interna de gerencia.</span>
+            <strong>${isProd ? "Propuesta de producto registrada" : "Solicitud registrada"} · Lista para despachar a ${E.esc(r.storeName)}</strong>
+            <span>Envíala ahora por Correo Electrónico o WhatsApp directamente a gerencia. También quedó guardada en el panel interno de la sede.</span>
           </div>
           <div class="ticket-pre" id="act-summary-pre">${E.esc(d.text)}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center">
@@ -248,10 +405,14 @@
         document.getElementById("new-act-btn")?.addEventListener("click", () => {
           form.reset();
           document.querySelectorAll(".act-store-option").forEach(l => l.classList.remove("is-selected"));
+          updateDestinationPreview("");
           out.hidden = true;
           form.hidden = false;
         });
       });
+
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("tipo") === "producto") setMode("producto");
 
       E.initDb().then(loaded => { db = loaded; });
     })();

@@ -65,7 +65,8 @@
           "promoPrice": 1.79,
           "stock": 22
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-primor-tornillos-esp",
@@ -94,7 +95,8 @@
           "promoPrice": 1.69,
           "stock": 15
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-primor-vermicelli",
@@ -123,7 +125,8 @@
           "promoPrice": 1.61,
           "stock": 20
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-harina-pan",
@@ -152,7 +155,8 @@
           "promoPrice": null,
           "stock": 40
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-mayonesa-mavesa",
@@ -181,7 +185,8 @@
           "promoPrice": 3.2,
           "stock": 14
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-rikesa-original",
@@ -210,7 +215,8 @@
           "promoPrice": 3.94,
           "stock": 11
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-efe-napolitano",
@@ -239,13 +245,14 @@
           "promoPrice": 16.46,
           "stock": 6
         }
-      }
+      },
+      "isNew": true
     },
     {
       "id": "p-rockstar-lata",
       "sku": "VIV-006",
       "category": "viveres",
-      "name": "Bebida Energizante Lata 355 ml",
+      "name": "Bebida Energética Rockstar Verde 355 ml",
       "brand": "Rockstar",
       "presentation": "355 ml",
       "unitType": "unit",
@@ -268,7 +275,8 @@
           "promoPrice": 0.98,
           "stock": 36
         }
-      }
+      },
+      "isNew": true
     },
     {
       "id": "p-arroz-mary",
@@ -297,7 +305,8 @@
           "promoPrice": null,
           "stock": 32
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-cafe-fama",
@@ -326,7 +335,8 @@
           "promoPrice": null,
           "stock": 9
         }
-      }
+      },
+      "isNew": true
     },
     {
       "id": "p-queso-llanero",
@@ -355,7 +365,8 @@
           "promoPrice": null,
           "stock": 16
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-leche-completa",
@@ -384,7 +395,8 @@
           "promoPrice": null,
           "stock": 20
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-pechuga-pollo",
@@ -413,7 +425,8 @@
           "promoPrice": null,
           "stock": 12
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-carne-primera",
@@ -442,7 +455,8 @@
           "promoPrice": null,
           "stock": 14
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-jamon-pierna",
@@ -471,7 +485,8 @@
           "promoPrice": null,
           "stock": 8
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-tomate-perita",
@@ -500,7 +515,8 @@
           "promoPrice": null,
           "stock": 18
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-platano-maduro",
@@ -529,7 +545,8 @@
           "promoPrice": null,
           "stock": 22
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-dogourmet-pollo-4kg",
@@ -558,7 +575,8 @@
           "promoPrice": 18.43,
           "stock": 9
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-dogourmet-parrilla-18kg",
@@ -587,7 +605,8 @@
           "promoPrice": 65.73,
           "stock": 4
         }
-      }
+      },
+      "isNew": true
     },
     {
       "id": "p-dogourmet-carne-1kg",
@@ -616,7 +635,8 @@
           "promoPrice": 5.17,
           "stock": 16
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-oralb-3dwhite-90",
@@ -645,7 +665,8 @@
           "promoPrice": 2.8,
           "stock": 18
         }
-      }
+      },
+      "isNew": true
     },
     {
       "id": "p-oralb-cepillo-123",
@@ -674,7 +695,8 @@
           "promoPrice": 0.94,
           "stock": 30
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-oralb-hilo-50m",
@@ -703,7 +725,8 @@
           "promoPrice": 3.04,
           "stock": 10
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-always-dia-10",
@@ -732,7 +755,8 @@
           "promoPrice": 3.19,
           "stock": 15
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-always-protectores-80",
@@ -761,36 +785,38 @@
           "promoPrice": 8.47,
           "stock": 8
         }
-      }
+      },
+      "isNew": false
     },
     {
-      "id": "p-tampax-pearl-18",
+      "id": "p-always-nocturna-8",
       "sku": "FEM-003",
       "category": "femenino",
-      "name": "Tampax Pearl Regular 18 und",
-      "brand": "Tampax",
-      "presentation": "18 und",
+      "name": "Toallas Seda-Sec Nocturna 8 und",
+      "brand": "Always",
+      "presentation": "8 und",
       "unitType": "unit",
       "minStep": 1,
-      "image": "./assets/products/real/tampax_pearl.webp",
+      "image": "./assets/products/real/always_nocturna.webp",
       "isPromo": true,
       "inventory": {
         "el-placer": {
-          "price": 16.78,
-          "promoPrice": 13.42,
-          "stock": 0
+          "price": 3.31,
+          "promoPrice": 2.65,
+          "stock": 14
         },
         "fresh-market": {
-          "price": 16.78,
-          "promoPrice": 13.42,
-          "stock": 0
+          "price": 3.31,
+          "promoPrice": 2.65,
+          "stock": 10
         },
         "megamarket": {
-          "price": 16.78,
-          "promoPrice": 13.42,
-          "stock": 0
+          "price": 3.31,
+          "promoPrice": 2.65,
+          "stock": 16
         }
-      }
+      },
+      "isNew": true
     },
     {
       "id": "p-herbal-lavanda-400",
@@ -819,7 +845,8 @@
           "promoPrice": 6.58,
           "stock": 10
         }
-      }
+      },
+      "isNew": false
     },
     {
       "id": "p-pantene-restauracion-400",
@@ -848,7 +875,8 @@
           "promoPrice": 8.49,
           "stock": 13
         }
-      }
+      },
+      "isNew": false
     }
   ]
 }

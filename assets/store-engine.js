@@ -9,11 +9,11 @@
 (function (global) {
   "use strict";
 
-  const STORAGE_KEY = "hiper_barinas_db_v3";
+  const STORAGE_KEY = "hiper_barinas_db_v4";
   const SESSION_KEY = "hiper_barinas_session_v1";
   const CART_KEY = "hiper_barinas_cart_v1";
   const LOC_KEY = "hiper_barinas_loc_v2";
-  const SYNC_CHANNEL = "hiper_barinas_sync_v3";
+  const SYNC_CHANNEL = "hiper_barinas_sync_v4";
 
   const CFG = global.HIPER_CONFIG || {
     STORES: [],
@@ -172,7 +172,7 @@
 
   async function fetchSeedCatalog() {
     if (seedCatalogCache) return seedCatalogCache;
-    const res = await fetch("./assets/data/catalog.json?v=20261221a");
+    const res = await fetch("./assets/data/catalog.json?v=20261221b");
     if (!res.ok) throw new Error("No se pudo cargar el catálogo base.");
     seedCatalogCache = await res.json();
     return seedCatalogCache;
@@ -314,9 +314,9 @@
       terms: ["diente", "dientes", "dental", "cepillo", "cepillos", "pasta dental", "crema dental", "colgate", "oral", "oralb", "hilo dental", "boca", "bucal", "enjuague", "blanqueamiento", "white"]
     },
     {
-      label: "Cuidado Femenino · Always y Tampax",
+      label: "Cuidado Femenino · Always",
       category: "femenino",
-      terms: ["toalla", "toallas", "sanitaria", "sanitarias", "protector", "protectores", "diarios", "always", "tampax", "tampon", "tampones", "femenino", "intimo", "intima", "higiene", "periodo", "menstruacion"]
+      terms: ["toalla", "toallas", "sanitaria", "sanitarias", "nocturna", "nocturnas", "protector", "protectores", "diarios", "always", "seda", "femenino", "intimo", "intima", "higiene", "periodo", "menstruacion"]
     },
     {
       label: "Cuidado del Cabello · Pantene y Herbal Essences",
@@ -1184,38 +1184,105 @@
     return { ok: true, bcvRate: db.bcvRate, source: db.bcvSource };
   }
 
-  function buildActivationDispatch(req, store) {
-    const st = store || { name: req.storeName, whatsappE164: "", activationEmail: "" };
-    const lines = [
-      `SOLICITUD DE ACTIVACIÓN / DEGUSTACIÓN EN TIENDA`,
-      `• Sucursal: ${st.name}`,
-      `• Fecha propuesta: ${req.activityDate}`,
-      `• Horario: ${req.scheduleText}`,
-      `• Marca comercial: ${req.brandName}`,
-      `• Supervisor: ${req.supervisorName} (${req.supervisorPhone})`,
-      `• Promotor: ${req.promoterName} (${req.promoterPhone})`,
-      req.notes ? `• Requerimientos / Notas: ${req.notes}` : null
-    ].filter(Boolean);
+  function buildActivationDispatch(req, store, allStores) {
+    const isProductOffer = req.requestType === "producto";
+    const targetStores = req.storeSlug === "todas" && Array.isArray(allStores) && allStores.length
+      ? allStores
+      : [store || { name: req.storeName, whatsappE164: "", activationEmail: "" }];
+    const primary = targetStores[0];
+
+    const lines = isProductOffer
+      ? [
+          `PROPUESTA COMERCIAL — OFRECER PRODUCTO / PROVEEDOR`,
+          `• Destino: ${req.storeName}`,
+          `• Empresa / Marca: ${req.brandName}`,
+          `• Producto(s): ${req.productName}`,
+          req.productCategory ? `• Categoría: ${req.productCategory}` : null,
+          req.presentationPrice ? `• Presentación y precio referencial: ${req.presentationPrice}` : null,
+          `• Representante: ${req.supervisorName} (${req.supervisorPhone})`,
+          req.contactEmail ? `• Correo de contacto: ${req.contactEmail}` : null,
+          req.notes ? `• Condiciones / Notas: ${req.notes}` : null
+        ].filter(Boolean)
+      : [
+          `SOLICITUD DE ACTIVACIÓN / DEGUSTACIÓN EN TIENDA`,
+          `• Sucursal: ${req.storeName}`,
+          `• Fecha propuesta: ${req.activityDate}`,
+          `• Horario: ${req.scheduleText}`,
+          `• Marca comercial: ${req.brandName}`,
+          `• Supervisor: ${req.supervisorName} (${req.supervisorPhone})`,
+          `• Promotor: ${req.promoterName} (${req.promoterPhone})`,
+          req.notes ? `• Requerimientos / Notas: ${req.notes}` : null
+        ].filter(Boolean);
+
     const text = lines.join("\n");
-    const digits = sanitizeDigits(st.whatsappE164);
+    const digits = sanitizeDigits(primary.whatsappE164);
     const hasValidWa = digits.length >= 10 && !/^5800000/.test(digits);
     const waUrl = hasValidWa ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : null;
-    const email = String(st.activationEmail || "").trim();
-    const hasValidEmail = isValidEmail(email);
-    const subject = `Solicitud Activación/Degustación · ${req.brandName} · ${req.activityDate}`;
+
+    const emails = targetStores
+      .map(s => String(s.activationEmail || "").trim())
+      .filter(em => isValidEmail(em));
+    const uniqueEmails = Array.from(new Set(emails));
+    const emailDisplay = uniqueEmails.join(", ");
+    const hasValidEmail = uniqueEmails.length > 0;
+    const subject = isProductOffer
+      ? `Propuesta de Producto · ${req.brandName} · ${req.productName}`
+      : `Solicitud Activación/Degustación · ${req.brandName} · ${req.activityDate}`;
     const mailtoUrl = hasValidEmail
-      ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
+      ? `mailto:${uniqueEmails.map(encodeURIComponent).join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
       : null;
-    return { text, waUrl, hasValidWa, email, mailtoUrl, hasValidEmail, store: st };
+
+    return { text, waUrl, hasValidWa, email: emailDisplay, mailtoUrl, hasValidEmail, store: primary };
   }
 
   async function submitActivationRequest(form) {
     const db = await initDb();
-    const store = db.stores.find(s => s.slug === form.storeSlug) || null;
+    const requestType = form.requestType === "producto" ? "producto" : "activacion";
+    const slug = String(form.storeSlug || "");
+    const store = db.stores.find(s => s.slug === slug) || null;
+    const storeName = slug === "todas" ? "Las 3 sedes (El Placer, Fresh Market y Mega Market)" : store ? store.name : slug;
+
+    if (!slug) return { ok: false, field: "storeSlug", error: "Selecciona la sucursal destino." };
+
+    if (requestType === "producto") {
+      const req = {
+        id: randomId("prd"),
+        requestType: "producto",
+        storeSlug: slug,
+        storeName,
+        brandName: String(form.brandName || "").trim(),
+        productName: String(form.productName || "").trim(),
+        productCategory: String(form.productCategory || "").trim(),
+        presentationPrice: String(form.presentationPrice || "").trim(),
+        supervisorName: String(form.supervisorName || "").trim(),
+        supervisorPhone: String(form.supervisorPhone || "").trim(),
+        contactEmail: String(form.contactEmail || "").trim().toLowerCase(),
+        notes: String(form.notes || "").trim(),
+        activityDate: new Date().toISOString().slice(0, 10),
+        scheduleText: "Propuesta comercial",
+        promoterName: "",
+        promoterPhone: "",
+        status: "pending",
+        createdAt: new Date().toISOString()
+      };
+      if (req.brandName.length < 2) return { ok: false, field: "brandName", error: "Indica el nombre de tu empresa o marca." };
+      if (req.productName.length < 2) return { ok: false, field: "productName", error: "Indica qué producto(s) deseas ofrecer." };
+      if (req.supervisorName.length < 2) return { ok: false, field: "supervisorName", error: "Indica el nombre del representante comercial." };
+      if (sanitizeDigits(req.supervisorPhone).length < 10) return { ok: false, field: "supervisorPhone", error: "Teléfono inválido (ej. 0414-0000000)." };
+      if (req.contactEmail && !isValidEmail(req.contactEmail)) return { ok: false, field: "contactEmail", error: "Correo electrónico inválido." };
+
+      db.activations = db.activations || [];
+      db.activations.unshift(req);
+      saveDb(db);
+      emitChange("activation");
+      return { ok: true, request: req, dispatch: buildActivationDispatch(req, store, db.stores) };
+    }
+
     const req = {
       id: randomId("act"),
-      storeSlug: String(form.storeSlug || ""),
-      storeName: store ? store.name : form.storeSlug,
+      requestType: "activacion",
+      storeSlug: slug,
+      storeName,
       activityDate: String(form.activityDate || "").trim(),
       scheduleText: String(form.scheduleText || "").trim(),
       brandName: String(form.brandName || "").trim(),
@@ -1227,7 +1294,6 @@
       status: "pending",
       createdAt: new Date().toISOString()
     };
-    if (!req.storeSlug) return { ok: false, field: "storeSlug", error: "Selecciona una de las 3 sucursales." };
     if (!req.activityDate) return { ok: false, field: "activityDate", error: "Indica la fecha propuesta." };
     if (req.scheduleText.length < 3) return { ok: false, field: "scheduleText", error: "Indica el horario (ej. 8:00 a.m. - 4:00 p.m.)." };
     if (req.brandName.length < 2) return { ok: false, field: "brandName", error: "Indica la marca comercial que representas." };
@@ -1240,7 +1306,7 @@
     db.activations.unshift(req);
     saveDb(db);
     emitChange("activation");
-    return { ok: true, request: req, dispatch: buildActivationDispatch(req, store) };
+    return { ok: true, request: req, dispatch: buildActivationDispatch(req, store, db.stores) };
   }
 
   async function updateActivationStatus(actId, status) {

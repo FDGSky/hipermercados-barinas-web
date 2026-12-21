@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/app.css?v=20261221a" />
+  <link rel="stylesheet" href="./assets/app.css?v=20261221b" />
 </head>
 <body>
   <header class="site-header">
@@ -33,10 +33,9 @@
   <section id="admin-gate" class="wrap admin-gate-wrap" aria-label="Acceso restringido a gerencia">
     <div class="admin-gate-card">
       <div>
-        <span style="font-size:11.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--mega-navy)">Uso exclusivo de gerencia</span>
-        <h1 style="margin-top:4px">Panel de Control e Inventario</h1>
+        <h1>Panel de Control e Inventario</h1>
       </div>
-      <p>Esta sección está reservada para el equipo administrativo de El Placer, Fresh Market y Mega Market. Ingresa la clave de acceso autorizada para gestionar stock, pedidos, activaciones y configuración de sedes.</p>
+      <p>Esta sección está reservada para el equipo administrativo de El Placer, Fresh Market y Mega Market. Ingresa la clave de acceso autorizada para gestionar stock, pedidos, activaciones, ofertas de productos y configuración de sedes.</p>
       <form id="admin-gate-form" style="display:flex;flex-direction:column;gap:12px">
         <div class="field">
           <label for="admin-pin-input">Clave de acceso gerencial</label>
@@ -56,7 +55,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <h1 class="sec-title" style="font-size:clamp(22px,3vw,30px)">Panel de Inventario, Pedidos y Activaciones</h1>
+          <h1 class="sec-title" style="font-size:clamp(22px,3vw,30px)">Panel de Inventario, Pedidos y Solicitudes</h1>
           <p class="sec-sub">Los cambios actualizan la tienda al instante y marcan «Agotado» al llegar a 0.</p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -75,7 +74,7 @@
       <div class="cat-bar" id="admin-tabs" role="tablist">
         <button type="button" class="cat-pill" data-tab="inventory" role="tab" aria-selected="true">Inventario y CSV</button>
         <button type="button" class="cat-pill" data-tab="orders" role="tab" aria-selected="false">Pedidos y Despacho</button>
-        <button type="button" class="cat-pill" data-tab="activations" role="tab" aria-selected="false">Activaciones / Promotores</button>
+        <button type="button" class="cat-pill" data-tab="activations" role="tab" aria-selected="false">Activaciones y Proveedores</button>
         <button type="button" class="cat-pill" data-tab="settings" role="tab" aria-selected="false">WhatsApp, Correos y BCV</button>
       </div>
 
@@ -85,8 +84,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/config.js?v=20261221a"></script>
-  <script src="./assets/store-engine.js?v=20261221a"></script>
+  <script src="./assets/config.js?v=20261221b"></script>
+  <script src="./assets/store-engine.js?v=20261221b"></script>
   <script>
     (function () {
       const E = window.HiperEngine;
@@ -299,25 +298,29 @@
 
       function renderActivationsTab() {
         const acts = (db.activations || []).filter(
-          a => storeScope === "all" || a.storeSlug === storeScope
+          a => storeScope === "all" || a.storeSlug === storeScope || a.storeSlug === "todas"
         );
         if (!acts.length) {
           return `
             <div class="empty-box">
-              <h3>Sin solicitudes de activaciones aún</h3>
-              <p>Cuando un promotor registre una degustación desde activaciones.html, aparecerá aquí organizada por sucursal (además del envío por Correo/WhatsApp).</p>
-              <a href="./activaciones.html" class="btn btn-primary">Abrir formulario de promotores</a>
+              <h3>Sin solicitudes de activaciones ni ofertas de productos aún</h3>
+              <p>Cuando un promotor o proveedor envíe una solicitud desde activaciones.html, aparecerá aquí organizada por sede (además del envío por Correo/WhatsApp).</p>
+              <a href="./activaciones.html" class="btn btn-primary">Abrir formulario</a>
             </div>
           `;
         }
         return `
           <div class="toolbar-row" style="margin-bottom:14px">
             <span class="results-count tabular">${acts.length} solicitud${acts.length === 1 ? "" : "es"} registradas</span>
-            <button type="button" id="act-csv-export-btn" class="btn btn-outline btn-sm">Exportar Activaciones CSV</button>
+            <button type="button" id="act-csv-export-btn" class="btn btn-outline btn-sm">Exportar Solicitudes CSV</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:12px">
             ${acts
               .map(a => {
+                const isProd = a.requestType === "producto";
+                const typeBadge = isProd
+                  ? `<span class="badge" style="background:var(--mega-navy);color:#FFF">Ofrecer Producto</span>`
+                  : `<span class="badge" style="background:#FFF7ED;color:#C2410C;border:1px solid #FDBA74">Activación / Degustación</span>`;
                 const statusBadge =
                   a.status === "approved"
                     ? `<span class="badge badge-ok">Aprobada</span>`
@@ -325,26 +328,40 @@
                     ? `<span class="badge badge-out">Rechazada</span>`
                     : `<span class="badge badge-low">Pendiente</span>`;
                 const supDigits = E.sanitizeDigits(a.supervisorPhone);
+                const msgText = isProd
+                  ? `Hola ${a.supervisorName}, le escribimos de ${a.storeName} sobre su propuesta de producto (${a.productName} · ${a.brandName}).`
+                  : `Hola ${a.supervisorName}, le escribimos de ${a.storeName} sobre su solicitud de activación de ${a.brandName} para el ${a.activityDate}.`;
                 const supWa = supDigits.length >= 10
-                  ? `https://wa.me/${supDigits.startsWith("0") ? "58" + supDigits.slice(1) : supDigits}?text=${encodeURIComponent(`Hola ${a.supervisorName}, le escribimos de ${a.storeName} sobre su solicitud de activación de ${a.brandName} para el ${a.activityDate}.`)}`
+                  ? `https://wa.me/${supDigits.startsWith("0") ? "58" + supDigits.slice(1) : supDigits}?text=${encodeURIComponent(msgText)}`
                   : null;
+                const detailsHtml = isProd
+                  ? `<div style="font-size:13.5px;color:var(--ink-2)">
+                       Producto(s): <strong>${E.esc(a.productName)}</strong>${a.productCategory ? ` (${E.esc(a.productCategory)})` : ""}${a.presentationPrice ? ` · ${E.esc(a.presentationPrice)}` : ""}
+                     </div>
+                     <div style="font-size:13.5px;color:var(--ink-2)">
+                       Representante: <strong>${E.esc(a.supervisorName)}</strong> (${E.esc(a.supervisorPhone)})${a.contactEmail ? ` · ${E.esc(a.contactEmail)}` : ""}
+                     </div>`
+                  : `<div style="font-size:13.5px;color:var(--ink-2)">
+                       Supervisor: <strong>${E.esc(a.supervisorName)}</strong> (${E.esc(a.supervisorPhone)}) · Promotor: <strong>${E.esc(a.promoterName)}</strong> (${E.esc(a.promoterPhone)})
+                     </div>`;
                 return `
                   <article class="hero-panel" style="padding:18px;gap:10px">
                     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
                       <div>
-                        <strong style="font-size:16px">${E.esc(a.brandName)} · ${E.esc(a.storeName)}</strong>
-                        <div style="font-size:12.5px;color:var(--muted)">Fecha: ${E.esc(a.activityDate)} · Horario: ${E.esc(a.scheduleText)}</div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+                          ${typeBadge}
+                          <strong style="font-size:16px">${E.esc(a.brandName)} · ${E.esc(a.storeName)}</strong>
+                        </div>
+                        <div style="font-size:12.5px;color:var(--muted)">${isProd ? `Registrada: ${E.esc(a.activityDate)}` : `Fecha: ${E.esc(a.activityDate)} · Horario: ${E.esc(a.scheduleText)}`}</div>
                       </div>
                       ${statusBadge}
                     </div>
-                    <div style="font-size:13.5px;color:var(--ink-2)">
-                      Supervisor: <strong>${E.esc(a.supervisorName)}</strong> (${E.esc(a.supervisorPhone)}) · Promotor: <strong>${E.esc(a.promoterName)}</strong> (${E.esc(a.promoterPhone)})
-                    </div>
-                    ${a.notes ? `<div style="font-size:13px;color:var(--muted)">Requerimientos: ${E.esc(a.notes)}</div>` : ""}
+                    ${detailsHtml}
+                    ${a.notes ? `<div style="font-size:13px;color:var(--muted)">Notas: ${E.esc(a.notes)}</div>` : ""}
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
                       ${a.status !== "approved" ? `<button type="button" class="btn btn-primary btn-sm" data-act-status="approved" data-act-id="${E.esc(a.id)}">Aprobar</button>` : ""}
                       ${a.status !== "rejected" ? `<button type="button" class="btn btn-danger-outline btn-sm" data-act-status="rejected" data-act-id="${E.esc(a.id)}">Rechazar</button>` : ""}
-                      ${supWa ? `<a href="${E.safeUrl(supWa)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">Responder al Supervisor por WhatsApp ↗</a>` : ""}
+                      ${supWa ? `<a href="${E.safeUrl(supWa)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">Responder por WhatsApp ↗</a>` : ""}
                     </div>
                   </article>
                 `;
@@ -505,18 +522,18 @@
           return;
         }
         if (e.target.id === "act-csv-export-btn") {
-          const acts = (db.activations || []).filter(a => storeScope === "all" || a.storeSlug === storeScope);
+          const acts = (db.activations || []).filter(a => storeScope === "all" || a.storeSlug === storeScope || a.storeSlug === "todas");
           const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
-          const rows = ["fecha_registro,sede,fecha_propuesta,horario,marca,supervisor,tel_supervisor,promotor,tel_promotor,estado,notas"];
+          const rows = ["fecha_registro,tipo,sede,fecha_propuesta,horario,marca_empresa,producto,categoria,presentacion_precio,responsable,tel_responsable,correo_contacto,promotor,tel_promotor,estado,notas"];
           acts.forEach(a => {
-            rows.push([a.createdAt, a.storeName, a.activityDate, a.scheduleText, a.brandName, a.supervisorName, a.supervisorPhone, a.promoterName, a.promoterPhone, a.status, a.notes].map(q).join(","));
+            rows.push([a.createdAt, a.requestType || "activacion", a.storeName, a.activityDate, a.scheduleText, a.brandName, a.productName, a.productCategory, a.presentationPrice, a.supervisorName, a.supervisorPhone, a.contactEmail, a.promoterName, a.promoterPhone, a.status, a.notes].map(q).join(","));
           });
           const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
-          a.download = `activaciones_${storeScope}.csv`;
+          a.download = `solicitudes_${storeScope}.csv`;
           a.click();
-          toast("CSV de activaciones descargado.");
+          toast("CSV de solicitudes descargado.");
           return;
         }
         const actSt = e.target.closest("[data-act-status]");

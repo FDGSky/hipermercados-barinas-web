@@ -1,9 +1,10 @@
 /**
- * Discovery Home Controller v3 (index.html)
+ * Discovery Home Controller v3.1 (index.html)
  * - Full-width Panoramic Barinas HD Map Hero with 3 exact geographic logo dots
- * - Auto-moving Promotional Banners Carousel (real studio packaging photos)
- * - 6 Real Promo Flyers -> buscar.html?promo=<key>
- * - Rotating Contests Banner Carousel -> direct links to official TikTok/IG posts
+ * - Auto-moving Promotional Banners Carousel (zero eyebrow tags)
+ * - Ofertas cards (uncropped 1:1 flyers -> buscar.html?promo=<key>)
+ * - Productos Nuevos banner strip -> buscar.html?nuevo=1 / direct product search
+ * - Rotating Contests Banner Carousel (uncropped square flyers + direct video/IG links)
  * - TikTok Contests Player displaying ONLY genuine contest videos (7696154399197924629 & 7709199609217699090)
  */
 (function () {
@@ -21,7 +22,7 @@
     {
       id: "7696154399197924629",
       isContest: true,
-      tag: "Concurso Activo · Carro o Moto 0 KM",
+      tag: "Concurso Activo",
       title: "¡BARINAS! Es muy FÁCIL participar por un CARRO o MOTO 0 KM",
       fullDesc:
         "Al hacer tu mercado desde $50 en nuestras sedes, incluye 4 productos de nuestras marcas patrocinantes oficiales (Plumrose, Magna Alimentos, Masía, Agrolaz, Kaly, Caricias, Harina La Pampa, Frutys, Sardinas Omega, Alive) y deposita tu cupón.",
@@ -33,7 +34,7 @@
     {
       id: "7709199609217699090",
       isContest: true,
-      tag: "Sorteo 30 Dic · Amuebla tu Casa + 2 Motos",
+      tag: "Sorteo 30 Dic",
       title: "Sorteo 30 de Diciembre: 2 Motos 0 KM, electrodomésticos y 20 mercados de $100",
       fullDesc:
         "Este 30 de diciembre premiamos tu fidelidad con 2 motos 0 km, 2 Smart TV, 2 cocinas, 2 neveras, 2 freidoras de aire, 2 licuadoras, 2 aires acondicionados y 20 mercados de $100.",
@@ -43,19 +44,6 @@
       embedUrl: "https://www.tiktok.com/player/v1/7709199609217699090?autoplay=1&rel=0"
     }
   ];
-
-  function renderTrendingStrip() {
-    const row = document.getElementById("home-trending-row");
-    if (!row) return;
-    row.innerHTML = (CFG.TRENDING_SEARCHES || [])
-      .map(t => {
-        const href = t.promo
-          ? `./buscar.html?promo=${encodeURIComponent(t.promo)}`
-          : `./buscar.html?q=${encodeURIComponent(t.query)}`;
-        return `<a class="trend-chip" href="${href}">${E.esc(t.label)}</a>`;
-      })
-      .join("");
-  }
 
   function renderHeroMapDots() {
     const mount = document.getElementById("hero-map-dots");
@@ -160,7 +148,6 @@
         b => `
         <a href="${E.esc(b.href)}" class="promo-slide" style="--slide-bg:${E.esc(b.theme)}">
           <div>
-            <span class="promo-slide-eyebrow">${E.esc(b.eyebrow)}</span>
             <h2>${E.esc(b.title)}</h2>
             <p>${E.esc(b.desc)}</p>
             <span class="promo-slide-cta">${E.esc(b.cta)}</span>
@@ -185,7 +172,7 @@
     });
   }
 
-  function renderFlyers() {
+  function renderOffers() {
     const grid = document.getElementById("flyers-grid");
     if (!grid) return;
     grid.innerHTML = (CFG.FLYERS || [])
@@ -194,7 +181,7 @@
         return `
           <a href="./buscar.html?promo=${encodeURIComponent(f.key)}" class="flyer-card" style="--flyer-accent:${E.esc(f.accent)}">
             <div class="flyer-media">
-              <img src="${E.esc(f.image)}" alt="Flyer ${E.esc(f.title)}" loading="lazy" />
+              <img src="${E.esc(f.image)}" alt="Ofertas ${E.esc(f.title)}" loading="lazy" />
             </div>
             <div class="flyer-body">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -203,7 +190,29 @@
               </div>
               <h3>${E.esc(f.title)}</h3>
               <p>${E.esc(f.subtitle)}</p>
-              <span class="flyer-cta">Abrir oferta en el buscador →</span>
+              <span class="flyer-cta">Ver productos en oferta →</span>
+            </div>
+          </a>
+        `;
+      })
+      .join("");
+  }
+
+  function renderNewProducts() {
+    const grid = document.getElementById("new-products-grid");
+    if (!grid || !db) return;
+    const list = (db.products || []).filter(p => p.isNew).slice(0, 6);
+    grid.innerHTML = list
+      .map(p => {
+        const pricing = E.getProductDisplayPrice(p, null);
+        return `
+          <a href="./buscar.html?q=${encodeURIComponent(p.brand + " " + p.name)}" class="new-prod-tile">
+            <img src="${E.esc(p.image)}" class="new-prod-img" alt="${E.esc(p.brand)} ${E.esc(p.name)}" loading="lazy" />
+            <span class="new-prod-brand">${E.esc(p.brand)}</span>
+            <span class="new-prod-name">${E.esc(p.name)}</span>
+            <div class="new-prod-price tabular">
+              <strong>${E.formatUsd(pricing.effective)}</strong>
+              <span>Nuevo</span>
             </div>
           </a>
         `;
@@ -222,13 +231,14 @@
         const secondaryBtn = c.secondaryHref
           ? `<a href="${E.esc(c.secondaryHref)}" class="btn btn-outline btn-sm">${E.esc(c.secondaryLabel)}</a>`
           : "";
+        const mediaStyle = c.flyerBg ? `style="--contest-media-bg:${E.esc(c.flyerBg)}"` : "";
+        const imgClass = c.isSquareFlyer ? "is-square-flyer" : "";
         return `
           <article class="contest-slide" style="--contest-accent:${E.esc(c.accent || "#EA580C")}">
-            <div class="contest-slide-media">
-              <img src="${E.esc(c.image)}" alt="${E.esc(c.title)}" decoding="async" />
+            <div class="contest-slide-media" ${mediaStyle}>
+              <img src="${E.esc(c.image)}" class="${imgClass}" alt="${E.esc(c.title)}" decoding="async" />
             </div>
             <div class="contest-slide-body">
-              <span class="contest-slide-badge">${E.esc(c.badge)}</span>
               <h3>${E.esc(c.title)}</h3>
               <p>${E.esc(c.desc)}</p>
               <div class="contest-slide-actions">
@@ -278,7 +288,6 @@
           <span class="tt-play-circle" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
           </span>
-          <span class="tt-clip-tag" style="background:var(--accent-orange);color:#FFF">${E.esc(clip.tag)} · ${E.esc(clip.plays)} vistas</span>
           <strong style="font-size:14px;line-height:1.3;margin-top:4px">${E.esc(clip.title)}</strong>
         </button>
       `;
@@ -295,9 +304,8 @@
           <button type="button" class="tt-clip-btn" data-tt-idx="${idx}" role="tab" aria-selected="${String(selected)}">
             <img src="${E.esc(c.thumb)}" alt="${E.esc(c.title)}" loading="lazy" />
             <div style="min-width:0">
-              <span class="tt-clip-tag">${E.esc(c.tag)} · ${E.esc(c.plays)}</span>
               <strong>${E.esc(c.title)}</strong>
-              <p>Toca para ver el video oficial y los pasos del sorteo</p>
+              <p>Toca para ver el video oficial y los pasos del sorteo (${E.esc(c.plays)} vistas)</p>
             </div>
             <span style="font-weight:800;color:var(--accent-orange);font-size:18px" aria-hidden="true">▶</span>
           </button>
@@ -309,7 +317,6 @@
   async function initTikTokContests() {
     const live = await E.fetchLiveFeed();
     const rawClips = live?.tiktok?.clips || [];
-    // Strictly keep ONLY genuine contest videos (carro/moto/sorteo)
     const contestOnly = rawClips.filter(c => c.isContest === true);
     tiktokClips = contestOnly.length ? contestOnly : FALLBACK_CLIPS;
     activeClipIdx = 0;
@@ -335,10 +342,10 @@
 
   async function boot() {
     db = await UI.bootShared({ page: "home" });
-    renderTrendingStrip();
     renderHeroMapDots();
     renderPromoCarousel();
-    renderFlyers();
+    renderOffers();
+    renderNewProducts();
     renderContestCarousel();
     bindHomeEvents();
     await initTikTokContests();
@@ -346,6 +353,7 @@
     E.subscribe(async () => {
       db = await E.initDb();
       renderHeroMapDots();
+      renderNewProducts();
     });
   }
 

@@ -1,10 +1,10 @@
 /**
- * Dedicated Walmart-Style Search & Catalog Page Controller (buscar.html)
- * - Handles URL params: ?q=, ?cat=, ?promo=, ?store=
+ * Dedicated Search & Catalog Page Controller v3.1 (buscar.html)
+ * - Handles URL params: ?q=, ?cat=, ?promo=, ?store=, ?nuevo=1
  * - Runs Spanish/Venezuelan NLP & Fuzzy prediction (HiperEngine.predictSearch)
  * - Displays explicit role="alert" error when nothing matches the query
- * - Displays ONLY flyer products when opened from a promo flyer (?promo=<key>)
- * - Collapsible left filter sidebar + live multi-store inventory badges + 10/10 Cart sync
+ * - Displays ONLY offer products when opened from Ofertas (?promo=<key>)
+ * - Supports Productos Nuevos filter (?nuevo=1) + live multi-store stock + real brand logos
  */
 (function () {
   "use strict";
@@ -22,6 +22,7 @@
     brands: new Set(),
     onlyInStock: false,
     onlyPromo: false,
+    onlyNew: false,
     maxPrice: 0,
     sort: "featured"
   };
@@ -32,6 +33,7 @@
     state.promo = (sp.get("promo") || "").trim();
     state.category = (sp.get("cat") || "all").trim() || "all";
     state.store = (sp.get("store") || "all").trim() || "all";
+    state.onlyNew = sp.get("nuevo") === "1";
     if (state.promo === "all") {
       state.onlyPromo = true;
     }
@@ -43,28 +45,15 @@
     if (state.promo) sp.set("promo", state.promo);
     if (state.category && state.category !== "all") sp.set("cat", state.category);
     if (state.store && state.store !== "all") sp.set("store", state.store);
+    if (state.onlyNew) sp.set("nuevo", "1");
     const qs = sp.toString();
     const nextUrl = qs ? `./buscar.html?${qs}` : "./buscar.html";
     window.history.replaceState(null, "", nextUrl);
   }
 
-  function renderTrendingStrip() {
-    const row = document.getElementById("search-trending-row");
-    if (!row) return;
-    row.innerHTML = (CFG.TRENDING_SEARCHES || [])
-      .map(t => {
-        if (t.promo) {
-          return `<button type="button" class="trend-chip" data-quick-promo="${E.esc(t.promo)}">${E.esc(t.label)}</button>`;
-        }
-        return `<button type="button" class="trend-chip" data-quick-q="${E.esc(t.query)}">${E.esc(t.label)}</button>`;
-      })
-      .join("");
-  }
-
   function renderSidebarControls() {
     if (!db) return;
 
-    // Stores radio
     const storesMount = document.getElementById("flt-stores");
     if (storesMount) {
       const opts = [
@@ -82,7 +71,6 @@
         .join("");
     }
 
-    // Categories radio
     const catsMount = document.getElementById("flt-cats");
     if (catsMount) {
       const catOpts = [
@@ -100,7 +88,6 @@
         .join("");
     }
 
-    // Brands checkboxes
     const brandsMount = document.getElementById("flt-brands");
     if (brandsMount) {
       const uniqueBrands = Array.from(new Set(db.products.map(p => p.brand).filter(Boolean))).toSorted((a, b) => a.localeCompare(b, "es"));
@@ -115,16 +102,16 @@
         .join("");
     }
 
-    // Sync checkboxes & radios
     const inStockEl = document.getElementById("flt-instock");
     const promoEl = document.getElementById("flt-promo-only");
+    const newEl = document.getElementById("flt-new-only");
     if (inStockEl) inStockEl.checked = state.onlyInStock;
     if (promoEl) promoEl.checked = state.onlyPromo;
+    if (newEl) newEl.checked = state.onlyNew;
     document.querySelectorAll('input[name="maxPrice"]').forEach(r => {
       r.checked = Number(r.value) === state.maxPrice;
     });
 
-    // Sync header search input
     const inp = document.getElementById("global-search-input");
     if (inp && inp.value !== state.query) {
       inp.value = state.query;
@@ -138,8 +125,9 @@
     if (state.query) chips.push({ key: "query", label: `Búsqueda: "${state.query}"` });
     if (state.promo) {
       const fl = E.getFlyerByKey(state.promo);
-      chips.push({ key: "promo", label: fl ? `Flyer: ${fl.title}` : "Ofertas 20%" });
+      chips.push({ key: "promo", label: fl ? `Oferta: ${fl.title}` : "Ofertas 20%" });
     }
+    if (state.onlyNew) chips.push({ key: "onlynew", label: "Productos nuevos" });
     if (state.category !== "all") {
       const cat = (db.categories || []).find(c => c.slug === state.category);
       chips.push({ key: "cat", label: `Categoría: ${cat ? cat.name : state.category}` });
@@ -186,27 +174,26 @@
     let baseList = [];
     let prediction = null;
 
-    // 1. Determine base product set: Flyer promo vs NLP Search vs Full Catalog
     if (state.promo && !state.query) {
       baseList = E.getFlyerProducts(db, state.promo);
       const flyer = E.getFlyerByKey(state.promo);
       if (flyer) {
-        if (titleEl) titleEl.textContent = `Oferta del Flyer: ${flyer.title}`;
+        if (titleEl) titleEl.textContent = `Ofertas: ${flyer.title}`;
         promoMount.innerHTML = `
           <div class="promo-active-banner">
             <div style="display:flex;align-items:center;gap:14px">
               <img src="${E.esc(flyer.image)}" alt="${E.esc(flyer.title)}" />
               <div>
-                <span class="badge badge-promo" style="margin-bottom:4px">${E.esc(flyer.badge)} · FLYER ACTIVO</span>
+                <span class="badge badge-promo" style="margin-bottom:4px">${E.esc(flyer.badge)}</span>
                 <strong style="display:block;font-size:15.5px">${E.esc(flyer.title)}</strong>
-                <span style="font-size:13px;color:var(--muted)">${E.esc(flyer.subtitle)} · Mostrando únicamente los ${baseList.length} productos de este flyer.</span>
+                <span style="font-size:13px;color:var(--muted)">${E.esc(flyer.subtitle)} · Mostrando los ${baseList.length} productos de esta oferta.</span>
               </div>
             </div>
             <button type="button" id="exit-promo-btn" class="btn btn-outline btn-sm">Ver todo el catálogo</button>
           </div>
         `;
       } else {
-        if (titleEl) titleEl.textContent = "Todas las Ofertas hasta 20% OFF";
+        if (titleEl) titleEl.textContent = "Ofertas hasta 20% OFF";
       }
     } else if (state.query) {
       prediction = E.predictSearch(db, state.query);
@@ -247,7 +234,9 @@
       }
     } else {
       baseList = db.products.slice();
-      if (state.category !== "all") {
+      if (state.onlyNew) {
+        if (titleEl) titleEl.textContent = "Productos Nuevos en Barinas";
+      } else if (state.category !== "all") {
         const cat = (db.categories || []).find(c => c.slug === state.category);
         if (titleEl) titleEl.textContent = cat ? cat.name : "Catálogo de Productos";
       } else {
@@ -255,8 +244,8 @@
       }
     }
 
-    // 2. Apply sidebar filters
     let list = baseList.filter(p => {
+      if (state.onlyNew && !p.isNew) return false;
       if (state.category !== "all" && p.category !== state.category) return false;
       if (state.brands.size > 0 && !state.brands.has(p.brand)) return false;
       if (state.onlyPromo) {
@@ -276,7 +265,6 @@
       return true;
     });
 
-    // 3. Sort
     if (state.sort === "price-asc") {
       list = list.toSorted((a, b) => E.getProductDisplayPrice(a, preferredSlug).effective - E.getProductDisplayPrice(b, preferredSlug).effective);
     } else if (state.sort === "price-desc") {
@@ -347,7 +335,7 @@
             <div class="prod-media">
               <img src="${E.esc(p.image)}" class="${isStudioPack ? "" : "is-cover"}" alt="${E.esc(p.brand)} ${E.esc(p.name)}" loading="lazy" />
               <div class="prod-badges">
-                ${hasPromo ? `<span class="badge badge-promo">-${pct}%</span>` : `<span></span>`}
+                ${hasPromo ? `<span class="badge badge-promo">-${pct}%</span>` : p.isNew ? `<span class="badge" style="background:var(--mega-navy);color:#FFF">Nuevo</span>` : `<span></span>`}
                 ${stockBadge}
               </div>
             </div>
@@ -381,6 +369,7 @@
     state.brands.clear();
     state.onlyInStock = false;
     state.onlyPromo = false;
+    state.onlyNew = false;
     state.maxPrice = 0;
     state.sort = "featured";
     const sortEl = document.getElementById("search-sort");
@@ -398,6 +387,11 @@
     document.getElementById("flt-promo-only")?.addEventListener("change", e => {
       state.onlyPromo = e.target.checked;
       if (!e.target.checked && state.promo === "all") state.promo = "";
+      syncUrl();
+      renderResults();
+    });
+    document.getElementById("flt-new-only")?.addEventListener("change", e => {
+      state.onlyNew = e.target.checked;
       syncUrl();
       renderResults();
     });
@@ -465,6 +459,7 @@
         const key = remChip.dataset.removeChip;
         if (key === "query") state.query = "";
         else if (key === "promo") { state.promo = ""; state.onlyPromo = false; }
+        else if (key === "onlynew") state.onlyNew = false;
         else if (key === "cat") state.category = "all";
         else if (key === "store") state.store = "all";
         else if (key === "instock") state.onlyInStock = false;
@@ -494,7 +489,6 @@
         renderResults();
       }
     });
-    renderTrendingStrip();
     renderSidebarControls();
     renderResults();
     bindSearchEvents();

@@ -516,11 +516,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   justify-content: center;
   gap: 5px;
   min-height: 42px;
-  padding: 0 13px;
+  padding: 0 11px;
   border: 0;
   background: transparent;
   color: #FFFFFF;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -913,16 +913,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .contest-slide-media {
   position: relative;
-  background: #0F172A;
-  height: 270px;
-  max-height: 270px;
+  background: var(--contest-media-bg, #0F172A);
+  height: 320px;
+  max-height: 320px;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .contest-slide-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
+}
+.contest-slide-media img.is-square-flyer {
+  object-fit: contain;
+  object-position: center;
 }
 .contest-slide-body {
   padding: 26px 52px 26px 28px;
@@ -1316,16 +1323,143 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .flyer-media {
   position: relative;
   aspect-ratio: 1 / 1;
-  background: #111827;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border);
   overflow: hidden;
 }
 .flyer-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 240ms var(--ease-out);
 }
-.flyer-card:hover .flyer-media img { transform: scale(1.03); }
+.flyer-card:hover .flyer-media img { transform: scale(1.02); }
+
+/* ===== PRODUCTOS NUEVOS BANNER & STRIP ===== */
+.new-products-band {
+  background: linear-gradient(115deg, #071E58 0%, #0B2B7A 58%, #134E1A 100%);
+  border-radius: var(--r-lg);
+  padding: 28px 30px;
+  color: #FFFFFF;
+  box-shadow: var(--shadow-md);
+}
+.new-products-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.new-products-head h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  color: #FFFFFF;
+}
+.new-products-head p {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.86);
+}
+.new-products-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.new-prod-tile {
+  background: #FFFFFF;
+  border-radius: var(--r-md);
+  padding: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1.5px solid transparent;
+  transition: transform 150ms var(--ease-out), border-color 140ms ease, box-shadow 140ms ease;
+}
+.new-prod-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-gold);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+}
+.new-prod-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #FFFFFF;
+  border-radius: 8px;
+}
+.new-prod-brand {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+.new-prod-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.56em;
+}
+.new-prod-price {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.new-prod-price strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+.new-prod-price span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-orange);
+}
+
+/* Activaciones / Ofrecer Producto 2-Mode Switch */
+.act-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.act-mode-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1.5px solid #D6D3CB;
+  border-radius: 6px;
+  background: #FAF8F3;
+  color: #374151;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.act-mode-tab:hover { border-color: #141714; }
+.act-mode-tab strong { font-size: 14.5px; font-weight: 800; color: #141714; }
+.act-mode-tab span { font-size: 12.5px; color: #4B5563; line-height: 1.35; }
+.act-mode-tab[aria-selected="true"] {
+  border-color: #141714;
+  background: #141714;
+  color: #FFFFFF;
+}
+.act-mode-tab[aria-selected="true"] strong { color: #FFFFFF; }
+.act-mode-tab[aria-selected="true"] span { color: #E5E7EB; }
 .flyer-ribbon {
   position: absolute;
   top: 12px;
@@ -2295,11 +2429,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
     gap: 16px;
   }
   .contest-slide { grid-template-columns: 1fr; }
-  .contest-slide-media { max-height: 240px; }
+  .contest-slide-media { height: 280px; max-height: 280px; }
   .contest-slide-body { padding: 20px 18px 24px; }
   .carousel-nav-btn { width: 34px; height: 34px; font-size: 15px; }
   .carousel-nav-btn.prev { left: 8px; }
   .carousel-nav-btn.next { right: 8px; }
+
+  .new-products-band { padding: 22px 18px; }
+  .new-products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .megamenu-panel {
     max-height: 70dvh;
@@ -2327,6 +2464,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .megamenu-cols { grid-template-columns: 1fr; gap: 14px; }
   .search-input, .input-field, .select-field, .textarea-field { font-size: 16px; }
   .flyers-grid { grid-template-columns: 1fr; }
+  .new-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .prod-body { padding: 10px; }
   .prod-name { font-size: 13.5px; }
@@ -2336,6 +2474,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .activations-copy { padding: 24px 20px; }
   .act-sheet { padding: 22px 18px; }
   .act-store-grid { grid-template-columns: 1fr; }
+  .act-mode-tabs { grid-template-columns: 1fr; }
   .promo-slide-visuals { gap: 8px; }
   .promo-slide-visuals img { padding: 5px; border-radius: 10px; }
 }
