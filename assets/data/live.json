@@ -1,8 +1,8 @@
 {
   "bcv": {
-    "rate": 949.22,
+    "rate": 950.05,
     "source": "BCV Oficial (ve.dolarapi.com)",
-    "updatedAt": "2026-12-28T00:00:00-04:00"
+    "updatedAt": "2026-12-29T00:00:00-04:00"
   },
   "tiktok": {
     "handle": "@hipermercadoelplacer",
@@ -34,5 +34,5 @@
       }
     ]
   },
-  "syncedAt": "2026-12-28T23:06:20Z"
+  "syncedAt": "2026-12-29T20:33:11Z"
 }
